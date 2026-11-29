@@ -149,11 +149,17 @@ sharptimer_replay_bot_enabled true
 
 The bot loops the current map's local server-record replay for the server's default mode and Normal style. A matching recording file is required; a leaderboard time alone is insufficient. SharpTimer first adds the bot to CT and falls back to T when CT is full or has no usable spawn. A bot created with ordinary `bot_add` does not become a replay bot.
 
+When watching an SR, use `!safe` to toggle safe mode. It starts disabled for every connection. While enabled, checkpoint load/navigation and manual respawn commands are blocked to prevent accidental `!r` or location changes. Saving checkpoints remains available. Type `!safe` again to disable it.
+
+Command help, timer status, checkpoint respawn errors and connection-count messages use each player's CounterStrikeSharp language preference set with `css_lang`.
+
 Run `sharptimer_replay_bot_restart` from the server console to reload it without changing maps. Startup waits for custom/map configuration, then waits up to approximately 20 seconds for a live bot, team assignment and movement services. Repeated requests do not create duplicate bots. After respawning, the bot refreshes its movement services and resumes looping.
 
 If startup fails, check the `Replay bot` console messages. They distinguish missing record times, missing files and unsupported replay versions, and include the searched path. Enable `sharptimer_debug_enabled true` for loaded-frame and mode details. If `!replay` works but the bot cannot find a recording, compare the player's selected mode with the server's default mode.
 
 Playback follows recorded foot positions, crouch state and standing/crouching view height using a movement type that does not add physics motion. Map teleports, replay loops, frame skips and pawn changes reset camera interpolation; ordinary movement remains smooth. Playback clears stale ground/crouch camera offsets and marks specific network components when updating view height. Normal posture is restored when playback stops or the plugin is disabled. Older replay formats remain supported by the existing loader.
+
+Set `sharptimer_replay_crouch_view_height` between `46` and `64` to adjust replay eye height while crouched. The default `54` raises the camera slightly to reduce the player's legs blocking the view.
 
 ## Building and checks
 

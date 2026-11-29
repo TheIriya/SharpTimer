@@ -18,6 +18,12 @@ public class SharpTimerAPI_Manager : ISharpTimerManager
                SharpTimer.Instance.playerTimers.TryGetValue(player.Slot, out var timer) && !timer.IsTimerBlocked;
     }
 
+    public bool IsSafeModeEnabled(CCSPlayerController player)
+    {
+        return SharpTimer.Instance.IsEnabled &&
+               SharpTimer.Instance.playerTimers.TryGetValue(player.Slot, out var timer) && timer.SafeMode;
+    }
+
     public void ToggleTimer(CCSPlayerController player)
     {
         if (!SharpTimer.Instance.IsEnabled) return;

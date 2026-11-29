@@ -48,6 +48,7 @@
     "no_replay": "Ei Replay toistoa käynnissä",
     "end_your_replay": "Lopeta tämänhetkinen Replay toistosi ensin {lime}!stopreplay komennolla",
     "available_replay_cmds": "Saatavilla olevat replay komennot: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+    "replay_safe_mode_reminder": "Vinkki: kirjoita {lime}!safe{default} estääksesi vahingossa käytetyt checkpoint- tai respawn-komennot katselun aikana.",
     "replaying_server_record": "Toistetaan Palvelimen Kenttä Ennätyksen Replayta, kirjoita {lime}!stop tai {lime}!stopreplay {default}poistuaksesi toistosta",
     "no_sr_replay": "Ei Palvelin Ennätystä jota toistaa!",
     "replaying_server_top": "Toistetaan Palvelimen Top {0} ajan Replayta, kirjoita {lime}!stop tai {lime}!stopreplay {default}poistuaksesi toistosta",
@@ -83,6 +84,9 @@
 
     // Checkpoints
     "checkpoint_set": "{0}asetettu! {lime}#{1}",
+    "safe_mode_enabled": "Turvatila käytössä. Tarkistuspiste- ja respawn-komennot estetään.",
+    "safe_mode_disabled": "Turvatila poistettu käytöstä.",
+    "safe_mode_blocked": "Turvatila on käytössä. Käytä {lime}!safe{default}-komentoa salliaksesi tarkistuspiste- ja respawn-komennot.",
     "checkpoint_number": "Tarkistuspiste: {0}",
     "bonus_checkpoint_number": "Bonuksen tarkistuspiste: {0}",
     "no_checkpoint_set": "Ei {0} asetettu!",
@@ -116,6 +120,7 @@
     // Help Console
     "Check_console": "Tarkista konsolisi saatavilla olevien komentojen luettelon!",
     "console_r": "• !r (css_r) - Herättää sinut henkiin",
+    "console_safe": "• !safe (css_safe) - Vaihtaa turvatilan, joka estää tarkistuspiste- ja respawn-komennot",
     "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Herättää sinut bonukseen",
     "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Tallenna mukautettu herätyspiste aloitustunnisteen sisälle",
     "console_top": "• !top (css_top) - Listaa kymmenen parasta tulosta tällä kartalla",

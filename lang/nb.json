@@ -52,6 +52,7 @@
   "no_replay": "Ingen repetisjon spilles for øyeblikket",
   "end_your_replay": "Avslutt den nåværende reprisen først {lime}!stopreplay",
   "available_replay_cmds": "Tilgjengelig repetisjon kommandoer: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "Tips: skriv {lime}!safe{default} for å unngå å bruke kontrollpunkt- eller respawn-kommandoer ved et uhell mens du ser på.",
   "no_sr_replay": "Ingen Server Rekord og spille av",
   "replaying_server_top": "Spiller av Server Top {0}, skriv {lime}!stop eller {lime}!stopreplay {default}for å slutte reprisen",
   "replaying_pb": "Spiller av din PB, skriv {lime}!stop eller {lime}!stopreplay {default}for å slutte reprisen",
@@ -86,6 +87,9 @@
 
   // Checkpoints
   "checkpoint_set": "{0} satt! {lime}#{1}",
+  "safe_mode_enabled": "Sikker modus er aktivert. Kontrollpunkt- og respawn-kommandoer er blokkert.",
+  "safe_mode_disabled": "Sikker modus er deaktivert.",
+  "safe_mode_blocked": "Sikker modus er på. Skriv {lime}!safe{default} for å bruke kontrollpunkt- eller respawn-kommandoer.",
   "checkpoint_number": "Kontrollpunkt: {0}",
   "bonus_checkpoint_number": "Bonus-kontrollpunkt: {0}",
   "no_checkpoint_set": "Ingen {0} satt!",
@@ -139,8 +143,9 @@
   "error_checkpointnotmatchfinalone": "Feil ved lagring av tid: Spillerens nåværende sjekkpunkt stemmer ikke overens med siste sjekkpunkt {0}",
 
   // Help Console
-  "check_console": "Sjekk konsollen din for en liste over tilgjengelige kommandoer!",
+  "Check_console": "Sjekk konsollen din for en liste over tilgjengelige kommandoer!",
   "console_r": "• !r (css_r) - Respawner deg",
+  "console_safe": "• !safe (css_safe) - Slår sikker modus av/på for å blokkere kontrollpunkt- og respawn-kommandoer",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Respawner deg til en bonus",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Lagre et tilpasset respawn-punkt innenfor start-triggeren",
   "console_top": "• !top (css_top) - Vist de 10 beste rekordene på dette kartet",

@@ -14,6 +14,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Admin;
 
 namespace SharpTimer
@@ -90,7 +91,7 @@ namespace SharpTimer
                             PrintAllEnabledCommands(player);
 
                         if (connectMsgEnabled == true && !enableDb)
-                            Utils.PrintToChatAll(Localizer["connect_message", player.PlayerName]);
+                            Utils.PrintLocalizedToChatAll("connect_message", player.PlayerName);
                     }
 
                     Utils.LogDebug($"Added player {player.PlayerName} with UserID {player.UserId} to connectedPlayers");
@@ -126,7 +127,7 @@ namespace SharpTimer
                 RemovePlayerState(slot);
 
                 if (wasTracked && connectMsgEnabled == true && isForBot == false)
-                    Utils.PrintToChatAll(Localizer["disconnect_message", playerName]);
+                    Utils.PrintLocalizedToChatAll("disconnect_message", playerName);
             }
             catch (Exception ex)
             {

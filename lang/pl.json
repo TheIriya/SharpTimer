@@ -52,6 +52,7 @@
   "no_replay": "Brak powtorki!",
   "end_your_replay": "Pierw zakoncz obecna potworke komenda: {lime}!stopreplay",
   "available_replay_cmds": "Komendy zwiazane z powtorkami: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "Wskazówka: wpisz {lime}!safe{default}, aby uniknąć przypadkowego użycia punktu kontrolnego lub odrodzenia podczas oglądania.",
   "no_sr_replay": "Brak powtorki z rekordu serwera!",
   "replaying_server_top": "Odtwarzanie powtorki z top serwera {0} wpisz {lime}!stop lub {lime}!stopreplay {default}aby wylaczyc powtorke",
   "replaying_pb": "Odtwarzanie powtorki PB. Wpisz {lime}!stop lub {lime}!stopreplay {default}aby wylaczyc powtorke",
@@ -86,6 +87,9 @@
 
   //checkpoints
   "checkpoint_set": "{0} Ustawiono! {lime}#{1}",
+  "safe_mode_enabled": "Tryb bezpieczny włączony. Polecenia punktów kontrolnych i odradzania są zablokowane.",
+  "safe_mode_disabled": "Tryb bezpieczny wyłączony.",
+  "safe_mode_blocked": "Tryb bezpieczny jest włączony. Wpisz {lime}!safe{default}, aby użyć poleceń punktów kontrolnych lub odradzania.",
   "checkpoint_number": "Punkt kontrolny: {0}",
   "bonus_checkpoint_number": "Bonusowy punkt kontrolny: {0}",
   "no_checkpoint_set": "Nie {0} zostal ustawiony!",
@@ -119,6 +123,7 @@
   // help console Localizer
   "Check_console": "Sprawdź swoją konsolę, aby zobaczyć listę dostępnych komend!",
   "console_r": "• !r (css_r) - Respawn gracza",
+  "console_safe": "• !safe (css_safe) - Przełącza tryb bezpieczny blokujący polecenia punktów kontrolnych i odradzania",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Respawn gracza do bonusu",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Zapisz niestandardowy punkt respawn w obrębie startowego triggera",
   "console_top": "• !top (css_top) - Wyświetla 10 najlepszych rekordów na tej mapie",

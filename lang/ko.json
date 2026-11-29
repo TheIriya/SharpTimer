@@ -57,6 +57,7 @@
   "no_replay": "현재 재생 중인 리플레이가 없습니다",
   "end_your_replay": "현재 리플레이를 종료하세요: {lime}!stopreplay",
   "available_replay_cmds": "사용 가능한 리플레이 명령어: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "팁: 리플레이 시청 중 체크포인트 또는 리스폰 명령을 실수로 사용하는 것을 막으려면 {lime}!safe{default}를 입력하세요.",
   "no_sr_replay": "재생할 서버 기록이 없습니다!",
   "replaying_world_top": "세계 상위 {0} 리플레이 중입니다. 종료하려면 {lime}!stop 또는 {lime}!stopreplay {default}를 입력하세요",
   "replaying_server_top": "서버 상위 {0} 리플레이 중입니다. 종료하려면 {lime}!stop 또는 {lime}!stopreplay {default}를 입력하세요",
@@ -93,6 +94,9 @@
 
   // 체크포인트
   "checkpoint_set": "{0} 설정됨! {lime}#{1}",
+  "safe_mode_enabled": "안전 모드가 활성화되었습니다. 체크포인트 및 리스폰 명령이 차단됩니다.",
+  "safe_mode_disabled": "안전 모드가 비활성화되었습니다.",
+  "safe_mode_blocked": "안전 모드가 켜져 있습니다. 체크포인트 또는 리스폰 명령을 사용하려면 {lime}!safe{default}를 입력하세요.",
   "checkpoint_number": "체크포인트: {0}",
   "bonus_checkpoint_number": "보너스 체크포인트: {0}",
   "no_checkpoint_set": "{0}이(가) 설정되지 않았습니다!",
@@ -147,6 +151,7 @@
   // 도움말 콘솔 지역화
   "Check_console": "사용 가능한 명령어 목록은 콘솔을 확인하세요!",
   "console_r": "• !r (css_r) - 리스폰합니다",
+  "console_safe": "• !safe (css_safe) - 체크포인트 및 리스폰 명령을 차단하는 안전 모드 전환",
   "console_rb": "• !rb <번호> / !b <번호> (css_rb / css_b) - 보너스로 리스폰합니다",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - 시작 트리거 내에서 사용자 지정 리스폰 위치를 저장합니다",
   "console_top": "• !top (css_top) - 이 맵의 상위 10개 기록을 표시합니다",

@@ -54,6 +54,7 @@
   "no_replay": "Şu anda oynatılabilecek bir Replay yok",
   "end_your_replay": "mevcut replayı sonlandırın {lime}!stopreplay",
   "available_replay_cmds": "Mevcut replay komutları: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "İpucu: izlerken kontrol noktası veya yeniden doğma komutlarını yanlışlıkla kullanmamak için {lime}!safe{default} yazın.",
   "no_sr_replay": "Oynatılacak bir sunucu rekotu yok!",
   "replaying_world_top": "Dünya sıralamasında ilk {0} replayı oynatılıyor {lime}!stop veya {lime}!stopreplay {default}yazıp replay'dan çıkabilirsiniz",
   "replaying_server_top": "Sunucu sıralamasında ilk {0} replayı oynatılıyor {lime}!stop veya {lime}!stopreplay {default}yazıp replay'dan çıkabilirsiniz",
@@ -90,6 +91,9 @@
 
   //kontrol noktaları
   "checkpoint_set": "{0} ayarlandı! {lime}#{1}",
+  "safe_mode_enabled": "Güvenli mod açıldı. Kontrol noktası ve yeniden doğma komutları engellendi.",
+  "safe_mode_disabled": "Güvenli mod kapatıldı.",
+  "safe_mode_blocked": "Güvenli mod açık. Kontrol noktası veya yeniden doğma komutlarını kullanmak için {lime}!safe{default} yazın.",
   "checkpoint_number": "Kontrol noktası: {0}",
   "bonus_checkpoint_number": "Bonus kontrol noktası: {0}",
   "no_checkpoint_set": "Hiçbir {0} ayarlanmadı!",
@@ -146,6 +150,7 @@
   //Yardım konsolu Yerelleştirici
   "Check_console": "Mevcut komutlar için konsolunuzu kontrol edin!",
   "console_r": "• !r (css_r) - Yeniden doğmanızı sağlar",
+  "console_safe": "• !safe (css_safe) - Kontrol noktası ve yeniden doğma komutlarını engelleyen güvenli modu açıp kapatır",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Bonus bölgesine yeniden doğmanızı sağlar",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Başlangıç bölgesi içinde özel bir yeniden doğma noktası kaydeder",
   "console_top": "• !top (css_top) - Bu haritadaki ilk 10 kaydı listeler",

@@ -50,6 +50,7 @@
   "no_replay": "No Replay playing currently",
   "end_your_replay": "Beidz savu Replay vispirms ar {lime}!stopreplay",
   "available_replay_cmds": "Pieejamās Replay komandas: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "Padoms: ieraksti {lime}!safe{default}, lai skatīšanās laikā nejauši neizmantotu kontrolpunkta vai atdzimšanas komandas.",
   "no_sr_replay": "Nav servera rekorda ko parādīt!",
   "replaying_server_top": "Replaying the Server Top {0}, raksti {lime}!stop vai {lime}!stopreplay {default}lai izietu no Replay",
   "replaying_pb": "Replaying your PB, raksti {lime}!stop vai {lime}!stopreplay {default}lai izietu no Replay",
@@ -88,6 +89,9 @@
   "checkpoint_set": "{0} iestatīts! {lime}#{1}",
   "checkpoint_number": "Kontrolpunkts: {0}",
   "bonus_checkpoint_number": "Bonusa kontrolpunkts: {0}",
+  "safe_mode_enabled": "Drošais režīms ieslēgts. Kontrolpunktu un atdzimšanas komandas ir bloķētas.",
+  "safe_mode_disabled": "Drošais režīms izslēgts.",
+  "safe_mode_blocked": "Drošais režīms ir ieslēgts. Ievadi {lime}!safe{default}, lai izmantotu kontrolpunktu vai atdzimšanas komandas.",
   "no_checkpoint_set": "Nav iestatīts neviens {0}!",
   "cant_use_checkpoint": "{lightred}Nevar izmantot {0} kamēr taimeris ir ieslēgts, izmanto {default}!timer",
   "cant_use_checkpoint_in_air": "{lightred}Nevar iestatīt {0} esot gaisā",
@@ -125,6 +129,10 @@
   "ad_keys": "Raksti {primary}!keys{default} lai pārslēgtu HUD taustiņus!",
   "ad_styles": "Raksti {primary}!styles{default} lai redzētu visus pieejamos stilus!",
   "ad_jumpstats": "Raksti {primaryChatColor}!jumpstats{default} lai pārslēgtu JumpStats!",
+
+  "Check_console": "Pārbaudi konsoli, lai skatītu pieejamo komandu sarakstu!",
+  "console_r": "• !r (css_r) - Atdzimsti sākuma punktā",
+  "console_safe": "• !safe (css_safe) - Pārslēdz drošo režīmu, kas bloķē kontrolpunktu un atdzimšanas komandas",
 
   //other
   "command_cooldown": "Command is on cooldown. Chill...",

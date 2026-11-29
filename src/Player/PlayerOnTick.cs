@@ -15,6 +15,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Utils;
 using FixVectorLeak;
@@ -91,7 +92,7 @@ namespace SharpTimer
 
                         if (playerTimer.AFKTicks >= afkSeconds*48 && !playerTimer.AFKWarned && afkWarning)
                         {
-                            Utils.PrintToChat(player, $"{Localizer["afk_message"]}");
+                            Utils.PrintToChat(player, Localizer.ForPlayer(player, "afk_message"));
                             playerTimer.AFKWarned = true;
                         }
                             

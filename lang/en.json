@@ -58,6 +58,7 @@
   "no_replay": "No Replay playing currently",
   "end_your_replay": "End your current replay first {lime}!stopreplay",
   "available_replay_cmds": "Available replay cmds: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
+  "replay_safe_mode_reminder": "Tip: type {lime}!safe{default} to prevent accidental checkpoint or respawn commands while watching.",
   "no_sr_replay": "No Server Record to replay!",
   "replaying_world_top": "Replaying the World Top {0} type {lime}!stop or {lime}!stopreplay {default}to exit the replay",
   "replaying_server_top": "Replaying the Server Top {0} type {lime}!stop or {lime}!stopreplay {default}to exit the replay",
@@ -103,6 +104,9 @@
 
   // Checkpoints
   "checkpoint_set": "{0} set! {lime}#{1}",
+  "safe_mode_enabled": "Safe mode enabled. Checkpoint teleports and respawn commands are blocked.",
+  "safe_mode_disabled": "Safe mode disabled. Checkpoint teleports and respawn commands are available.",
+  "safe_mode_blocked": "Safe mode is on. This checkpoint or respawn command was blocked. Type {lime}!safe{default} again to disable safe mode.",
   "checkpoint_number": "Checkpoint: {0}",
   "bonus_checkpoint_number": "Bonus Checkpoint: {0}",
   "no_checkpoint_set": "No {0} set!",
@@ -158,6 +162,7 @@
   // Help Console
   "Check_console": "Check your console for a list of available commands!",
   "console_r": "• !r (css_r) - Respawns you",
+  "console_safe": "• !safe (css_safe) - Toggle safe mode to block checkpoint teleports and respawn commands",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Respawns you to a bonus",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Save a custom respawn point within the start trigger",
   "console_top": "• !top (css_top) - Lists top 10 records on this map",

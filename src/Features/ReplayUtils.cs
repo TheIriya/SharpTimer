@@ -15,6 +15,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Memory;
@@ -102,7 +103,7 @@ namespace SharpTimer
                     if (pawn.CameraServices != null)
                     {
                         pawn.CameraServices.OldPlayerZ = replayFrame.Position!.Z;
-                        pawn.CameraServices.OldPlayerViewOffsetZ = ducked ? 46f : 64f;
+                        pawn.CameraServices.OldPlayerViewOffsetZ = ducked ? replayCrouchViewHeight : 64f;
                     }
 
                     // Observers read the buttons from the frame actually applied to the pawn.
@@ -121,7 +122,7 @@ namespace SharpTimer
             }
         }
 
-        private static void SetReplayPosture(CCSPlayerPawn pawn, CCSPlayer_MovementServices movement, bool ducked)
+        private void SetReplayPosture(CCSPlayerPawn pawn, CCSPlayer_MovementServices movement, bool ducked)
         {
             movement.DuckAmount = ducked ? 1f : 0f;
             movement.Ducked = ducked;
@@ -138,7 +139,7 @@ namespace SharpTimer
                 pawn.Flags = flags;
                 Utilities.SetStateChanged(pawn, "CBaseEntity", "m_fFlags");
             }
-            float viewHeight = ducked ? 46f : 64f;
+            float viewHeight = ducked ? replayCrouchViewHeight : 64f;
             // m_vecViewOffset is an embedded network object, not a network leaf.
             // Mark the changed component at its schema offset, never its parent.
             if (pawn.ViewOffset.X != 0f)
@@ -411,7 +412,7 @@ namespace SharpTimer
                 else
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer["replay_dont_exist"]));
+                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player, "replay_dont_exist")));
                 }
             }
             catch (Exception ex)
@@ -433,7 +434,7 @@ namespace SharpTimer
                 if (!File.Exists(playerReplaysPath))
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer["replay_dont_exist"]));
+                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player, "replay_dont_exist")));
                     return;
                 }
 

@@ -15,6 +15,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Utils;
 using System.Drawing;
@@ -914,7 +915,18 @@ namespace SharpTimer
         public void PrintToChat(CCSPlayerController player, string message)
         {
             if (!Plugin.IsEnabled) return;
-            player.PrintToChat($" {Localizer["prefix"]} {message}");
+            player.PrintToChat($" {Localizer.ForPlayer(player, "prefix")} {message}");
+        }
+
+        public void PrintLocalizedToChatAll(string key, params object[] args)
+        {
+            if (!Plugin.IsEnabled) return;
+
+            foreach (var player in Utilities.GetPlayers())
+            {
+                if (player == null || !player.IsValid) continue;
+                PrintToChat(player, ReplaceVars(Localizer.ForPlayer(player, key, args)));
+            }
         }
 
         public void PrintToSpec(CCSPlayerController target, string message)
@@ -932,8 +944,28 @@ namespace SharpTimer
 
                 if (spectator.Pawn.Value!.ObserverServices!.ObserverTarget.Index == target.Pawn.Index)
                 {
-                    spectator.PrintToChat($"{Localizer["prefix"]} *{target.PlayerName}* - {message}");
+                    spectator.PrintToChat($"{Localizer.ForPlayer(spectator, "prefix")} *{target.PlayerName}* - {message}");
                 }
+            }
+        }
+
+        public void PrintLocalizedToSpec(CCSPlayerController target, string key, params object[] args)
+        {
+            if (!Plugin.IsEnabled) return;
+            if (target == null || !target.IsValid) return;
+            var targetPawn = target.PlayerPawn?.Value;
+            if (targetPawn == null || !targetPawn.IsValid) return;
+
+            foreach (var spectator in Utilities.GetPlayers())
+            {
+                if (spectator == null || !spectator.IsValid) continue;
+                if (spectator.TeamNum != (byte)CsTeam.Spectator) continue;
+                var observerPawn = spectator.PlayerPawn?.Value;
+                if (observerPawn == null || !observerPawn.IsValid) continue;
+                if (spectator.Pawn.Value!.ObserverServices!.ObserverTarget.Index != target.Pawn.Index) continue;
+
+                var message = ReplaceVars(Localizer.ForPlayer(spectator, key, args));
+                spectator.PrintToChat($"{Localizer.ForPlayer(spectator, "prefix")} *{target.PlayerName}* - {message}");
             }
         }
 

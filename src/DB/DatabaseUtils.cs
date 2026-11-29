@@ -17,6 +17,7 @@ using System.Text.Json;
 using MySqlConnector;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
@@ -37,6 +38,15 @@ namespace SharpTimer
 
     partial class SharpTimer
     {
+        private void PrintLocalizedConnectionMessage(string key, params object[] args)
+        {
+            foreach (var recipient in Utilities.GetPlayers())
+            {
+                if (!recipient.IsValid) continue;
+                Utils.PrintToChat(recipient, Localizer.ForPlayer(recipient, key, args));
+            }
+        }
+
         public async Task<IDbConnection> OpenConnectionAsync()
         {
             RequireEnabled();
@@ -968,9 +978,9 @@ namespace SharpTimer
                                     beatPB,
                                     bonusX, style, dBtimesFinished));
                                 
-                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer["gained_points",
+                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "gained_points",
                                     playerName, Convert.ToInt32(newPts - oldPts),
-                                    newPts]));
+                                    newPts)));
                             }
 
                             if (enableReplays)
@@ -1113,9 +1123,9 @@ namespace SharpTimer
                                     beatPB,
                                     bonusX, style, dBtimesFinished));
                                 
-                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer["gained_points",
+                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "gained_points",
                                     playerName, Convert.ToInt32(newPts - oldPts),
-                                    newPts]));
+                                    newPts)));
                             }
                             
                             NextFrameEnabled(() =>
@@ -1425,8 +1435,8 @@ namespace SharpTimer
                                     Utils.LogDebug($"Got player stats from database for {playerName}"));
                                 if (connectMsgEnabled)
                                     NextFrameEnabled(() =>
-                                        Utils.PrintToChatAll(
-                                            $"{Localizer["connected_message", playerName, Utils.FormatOrdinal(timesConnected)]}"));
+                                        PrintLocalizedConnectionMessage(
+                                            "connected_message", playerName, Utils.FormatOrdinal(timesConnected)));
                             }
                         }
                         else
@@ -1483,7 +1493,7 @@ namespace SharpTimer
                                     Utils.LogDebug($"Got player stats from database for {playerName}"));
                                 if (connectMsgEnabled)
                                     NextFrameEnabled(() =>
-                                        Utils.PrintToChatAll($"{Localizer["connected_message_first", playerName]}"));
+                                        PrintLocalizedConnectionMessage("connected_message_first", playerName));
                             }
                         }
                     }
@@ -2383,7 +2393,7 @@ namespace SharpTimer
                                 NextFrameEnabled(() =>
                                 {
                                     if (IsPlayerOrSpectator(player))
-                                        Utils.PrintToChat(player, Localizer["top_10_points"]);
+                                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "top_10_points"));
                                 });
 
                                 int rank = 0;
@@ -2400,7 +2410,7 @@ namespace SharpTimer
                                         {
                                             if (IsPlayerOrSpectator(player))
                                                 Utils.PrintToChat(player,
-                                                    Localizer["top_10_points_list", currentRank, playerName, points]);
+                                                    Localizer.ForPlayer(player, "top_10_points_list", currentRank, playerName, points));
                                         });
                                     }
                                 }

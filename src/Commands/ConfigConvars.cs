@@ -656,6 +656,23 @@ namespace SharpTimer
             }
         }
 
+        [ConsoleCommand("sharptimer_replay_crouch_view_height", "Crouched eye height during replay playback. Range: 46-64. Default: 54")]
+        [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
+        public void SharpTimerReplayCrouchViewHeightConvar(CCSPlayerController? player, CommandInfo command)
+        {
+            string args = command.ArgString;
+            if (float.TryParse(args, NumberStyles.Float, CultureInfo.InvariantCulture, out float viewHeight) &&
+                float.IsFinite(viewHeight) && viewHeight is >= 46f and <= 64f)
+            {
+                replayCrouchViewHeight = viewHeight;
+                Utils.LogDebug($"SharpTimer replay crouch view height set to {viewHeight}.");
+            }
+            else
+            {
+                Utils.LogError("Invalid replay crouch view height. Please provide a value from 46 to 64.");
+            }
+        }
+
         [ConsoleCommand("sharptimer_replay_bot_enabled", "Whether a looping Server Record bot should be spawned in or not (requires navmesh fix). Default value: false")]
         [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
         public void SharpTimerReplayBotConvar(CCSPlayerController? player, CommandInfo command)

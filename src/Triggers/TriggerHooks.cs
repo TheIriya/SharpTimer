@@ -14,6 +14,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 
 namespace SharpTimer
 {
@@ -169,14 +170,14 @@ namespace SharpTimer
                 if (IsValidStopTriggerName(callerName))
                 {
                     InvalidateTimer(player, callerHandle);
-                    Utils.PrintToChat(player, Localizer["timer_cancelled"]);
+                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "timer_cancelled"));
                 }
 
                 if (IsValidResetTriggerName(callerName))
                 {
                     InvalidateTimer(player, callerHandle);
                     RespawnPlayer(player);
-                    Utils.PrintToChat(player, Localizer["timer_reset"]);
+                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "timer_reset"));
                 }
 
                 return HookResult.Continue;
