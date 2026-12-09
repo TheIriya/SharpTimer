@@ -131,7 +131,7 @@ jobs:
       - name: Get previous tag for changelog link
         id: prev_tag
         run: |
-          PREV=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          PREV=$(git describe --tags --abbrev=0 --exclude "${{ steps.tag.outputs.tag }}" 2>/dev/null || echo "")
           echo "prev_tag=$PREV" >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
@@ -157,7 +157,9 @@ jobs:
           printf '%s\n' "${RELEASE_NOTES:-$NOTES}" > release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${{ steps.zip.outputs.artifact }}" --clobber
-            gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md
+            if [ -n "$RELEASE_NOTES" ]; then
+              gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md
+            fi
           else
             gh release create "$TAG" \
               --target "$GITHUB_SHA" \
