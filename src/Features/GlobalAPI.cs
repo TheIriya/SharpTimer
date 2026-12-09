@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Utils;
 using HtmlAgilityPack;
 
@@ -673,11 +672,11 @@ namespace SharpTimer
                 if (!IsPlayerOrSpectator(player)) return;
                 if (totalPlayers == 0)
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "global_unranked"));
+                    Utils.PrintToChat(player, $"{Localizer["global_unranked"]}");
                     return;
                 }
-                Utils.PrintToChat(player, $"{Localizer.ForPlayer(player, "total_gpoints")}: {points}");
-                Utils.PrintToChat(player, $"{Localizer.ForPlayer(player, "grank")}: {rank}/{totalPlayers}");
+                Utils.PrintToChat(player, $"{Localizer["total_gpoints"]}: {points}");
+                Utils.PrintToChat(player, $"{Localizer["grank"]}: {rank}/{totalPlayers}");
             });
         }
 
@@ -729,7 +728,7 @@ namespace SharpTimer
                 
                 NextFrameEnabled(() =>
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "current_wr", currentMapName!));
+                    Utils.PrintToChat(player, Localizer["current_wr", currentMapName!]);
 
                     if (recordCache.CachedStandardWorldRecords is null
                         || recordCache.Cached85tWorldRecords is null
@@ -769,7 +768,7 @@ namespace SharpTimer
                     foreach (var record in tempCache)
                     {
                         string replayIndicator = record.Value.replay ? $"{ChatColors.Red}◉" : "";
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "records_map", position, record.Value.player_name!, replayIndicator, Utils.FormatDecimalTime(record.Value.time)));
+                        Utils.PrintToChat(player, $"{Localizer["records_map", position, record.Value.player_name!, replayIndicator, Utils.FormatDecimalTime(record.Value.time)]}");
                         position++;
                     }
                 });
@@ -789,7 +788,7 @@ namespace SharpTimer
                 
                 NextFrameEnabled(() =>
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "top_10_points"));
+                    Utils.PrintToChat(player, Localizer["top_10_points"]);
 
                     if (recordCache.CachedGlobalPoints == null || recordCache.CachedGlobalPoints.Count <= 0)
                         return;
@@ -797,7 +796,7 @@ namespace SharpTimer
                     int position = 1;
                     foreach (var p in recordCache.CachedGlobalPoints)
                     {
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "top_10_points_list", position, p.PlayerName!, p.GlobalPoints));
+                        Utils.PrintToChat(player, $"{Localizer["top_10_points_list", position, p.PlayerName!, p.GlobalPoints]}");
                         position++;
                     }
                 });

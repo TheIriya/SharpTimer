@@ -49,7 +49,6 @@
   "no_replay": "Momentálne sa neprehráva žiadne prehrávanie",
   "end_your_replay": "Najprv ukončite svoje aktuálne prehrávanie {lime}!stopreplay",
   "available_replay_cmds": "Dostupné replay príkazy: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{predvolené}",
-  "replay_safe_mode_reminder": "Tip: zadaj {lime}!safe{default}, aby si počas sledovania omylom nepoužil príkaz kontrolného bodu alebo oživenia.",
   "no_sr_replay": "Žiadny záznam servera na prehratie!",
   "replaying_server_top": "Prehrávanie Top Server Top {0} napíšte {lime}!stop alebo {lime}!stopreplay {default}, aby ste ukončili prehrávanie",
   "replaying_pb": "Prehrávanie PB typu {lime}!stop alebo {lime}!stopreplay {default}, aby ste ukončili prehrávanie",
@@ -84,9 +83,6 @@
 
   //checkpoints
   "checkpoint_set": "{0} nastavené! {lime}#{1}",
-  "safe_mode_enabled": "Bezpečný režim je zapnutý. Príkazy kontrolných bodov a oživenia sú zablokované.",
-  "safe_mode_disabled": "Bezpečný režim je vypnutý.",
-  "safe_mode_blocked": "Bezpečný režim je zapnutý. Ak chceš použiť príkazy kontrolných bodov alebo oživenia, zadaj {lime}!safe{default}.",
   "checkpoint_number": "Kontrolný bod: {0}",
   "bonus_checkpoint_number": "Bonusový kontrolný bod: {0}",
   "no_checkpoint_set": "Nič {0} nenastavené!",
@@ -120,7 +116,6 @@
   // help console Localizer
   "Check_console": "Preverite svojo konzolo za seznam razpoložljivih ukazov!",
   "console_r": "• !r (css_r) - Oživi vas",
-  "console_safe": "• !safe (css_safe) - Prepína bezpečný režim, ktorý blokuje príkazy kontrolných bodov a oživenia",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Oživi vas na bonusu",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Shrani po meri točko oživljanja v začetnem trigerju",
   "console_top": "• !top (css_top) - Prikaže 10 najboljših rekordov na tej mapi",

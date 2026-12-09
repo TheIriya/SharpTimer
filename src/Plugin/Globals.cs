@@ -28,7 +28,7 @@ namespace SharpTimer
     public partial class SharpTimer
     {
         public override string ModuleName => "SharpTimer";
-        public override string ModuleVersion => $"0.4.29";
+        public override string ModuleVersion => $"0.4.23";
         public override string ModuleAuthor => "ST Community";
 
         public static SharpTimer Instance = new();
@@ -151,7 +151,6 @@ namespace SharpTimer
         public int replayBotSlot = -1;
         public string replayBotName = "";
         public int maxReplayFrames = 19200;
-        public float replayCrouchViewHeight = 54f;
         // Global API is intentionally disabled, apiKey is forced blank. Preserved for posterity.
         public readonly string apiKey = "";
 

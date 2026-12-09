@@ -58,7 +58,6 @@
   "no_replay": "当前没有正在播放的重播",
   "end_your_replay": "请先结束你的当前重播 {lime}!stopreplay",
   "available_replay_cmds": "可用的重播命令: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
-  "replay_safe_mode_reminder": "提示：观看回放时输入 {lime}!safe{default} 可防止误触存点或重开。",
   "no_sr_replay": "没有服务器记录可以重播!",
   "replaying_world_top": "  重播世界排名 {0} 类型 {lime} !stop 或 {lime} !stopreplay {default} 退出重播",
   "replaying_server_top": "正在重播服务器前 {0}，输入 {lime}!stop 或 {lime}!stopreplay {default}退出重播",
@@ -70,8 +69,6 @@
   // Settings
   "hud_shown": "HUD : {green}显示",
   "hud_hidden": "HUD : {red}隐藏",
-  "printtime_shown": "检查点/阶段聊天提示: {green}显示",
-  "printtime_hidden": "检查点/阶段聊天提示: {red}隐藏",
   "keys_shown": "按键: {green}显示",
   "keys_hidden": "按键: {red}隐藏",
   "sounds_on": "声音: {green}打开",
@@ -104,9 +101,6 @@
 
   // Checkpoints
   "checkpoint_set": "{0} 已设置! {lime}#{1}",
-  "safe_mode_enabled": "安全模式已开启，读点和重开指令已阻止。",
-  "safe_mode_disabled": "安全模式已关闭，读点和重开指令已解除。",
-  "safe_mode_blocked": "安全模式已开启，本次读点或重开已阻止。如需解除安全模式，请再次输入 {lime}!safe{default}。",
   "checkpoint_number": "检查点：{0}",
   "bonus_checkpoint_number": "奖励关检查点：{0}",
   "no_checkpoint_set": "未设置 {0}!",
@@ -160,9 +154,8 @@
   "error_checkpointnotmatchfinalone": "保存时间错误：玩家当前检查点与最终检查点不匹配{0}",
 
   // Help Console (控制台项)
-  "Check_console": "检查你的控制台以查看可用命令列表！",
+  "check_console": "检查你的控制台以查看可用命令列表！",
   "console_r": "• !r (css_r) - 使你复活",
-  "console_safe": "• !safe (css_safe) - 开关安全模式，防止误触读点和重开指令",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - 将你复活到一个奖励点",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - 在起始触发器内保存自定义复活点",
   "console_top": "• !top (css_top) - 列出此地图的前 10 名记录",

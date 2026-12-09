@@ -52,7 +52,6 @@
   "no_replay": "Pas de replay en cours",
   "end_your_replay": "Terminez d'abord votre replay en cours {lime}!stopreplay",
   "available_replay_cmds": "Commandes de replay disponibles: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
-  "replay_safe_mode_reminder": "Astuce : saisissez {lime}!safe{default} pour éviter les commandes de checkpoint ou de réapparition accidentelles pendant le visionnage.",
   "no_sr_replay": "Désolé il n'y a pas de replay pour le record du serveur !",
   "replaying_server_top": "Vous visionnez le record Top {0} Utilisez {lime}!stop ou {lime}!stopreplay {default}pour quitter le replay",
   "replaying_pb": "Vous visionnez votre record personnel. Utilisez {lime}!stop ou {lime}!stopreplay {default}pour quitter le replay",
@@ -87,9 +86,6 @@
 
   //checkpoints
   "checkpoint_set": "{0} définit! {lime}#{1}",
-  "safe_mode_enabled": "Mode sécurité activé. Les commandes de point de contrôle et de réapparition sont bloquées.",
-  "safe_mode_disabled": "Mode sécurité désactivé.",
-  "safe_mode_blocked": "Le mode sécurité est actif. Saisissez {lime}!safe{default} pour utiliser les commandes de point de contrôle ou de réapparition.",
   "checkpoint_number": "Point de contrôle : {0}",
   "bonus_checkpoint_number": "Point de contrôle bonus : {0}",
   "no_checkpoint_set": "Aucune {0} définit!",
@@ -123,7 +119,6 @@
   // help console Localizer
   "Check_console": "Vérifiez votre console pour une liste des commandes disponibles !",
   "console_r": "• !r (css_r) - Vous réanime",
-  "console_safe": "• !safe (css_safe) - Active ou désactive le mode sécurité qui bloque les commandes de checkpoint et de réapparition",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Vous réanime dans un bonus",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Sauvegarde un point de réapparition personnalisé dans le déclencheur de départ",
   "console_top": "• !top (css_top) - Liste les 10 meilleurs scores sur cette carte",

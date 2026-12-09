@@ -15,7 +15,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -34,55 +33,54 @@ namespace SharpTimer
         public void PrintAllEnabledCommands(CCSPlayerController player)
         {
             Utils.LogDebug($"Printing Commands for {player.PlayerName}");
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "Check_console"));
+            Utils.PrintToChat(player, $"{Localizer["Check_console"]}");
 
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_safe"));
-            if (respawnEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_r"));
-            if (respawnEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole(Localizer.ForPlayer(player, "console_rb"));
-            if (respawnEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole(Localizer.ForPlayer(player, "console_setresp"));
-            if (topEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_top"));
-            if (topEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole(Localizer.ForPlayer(player, "console_topbonus"));
-            if (rankEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_rank"));
-            if (rankEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_ranks"));
-            if (globalRanksEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_points"));
-            if (goToEnabled) player.PrintToConsole(Localizer.ForPlayer(player, "console_goto"));
-            if (stageTriggerPoses.Count != 0) player.PrintToConsole(Localizer.ForPlayer(player, "console_stage"));
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_sounds"));
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_hud"));
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_keys"));
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_fov"));
+            if (respawnEnabled) player.PrintToConsole($"{Localizer["console_r"]}");
+            if (respawnEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole($"{Localizer["console_rb"]}");
+            if (respawnEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole($"{Localizer["console_setresp"]}");
+            if (topEnabled) player.PrintToConsole($"{Localizer["console_top"]}");
+            if (topEnabled && bonusRespawnPoses.Count != 0) player.PrintToConsole($"{Localizer["console_topbonus"]}");
+            if (rankEnabled) player.PrintToConsole($"{Localizer["console_rank"]}");
+            if (rankEnabled) player.PrintToConsole($"{Localizer["console_ranks"]}");
+            if (globalRanksEnabled) player.PrintToConsole($"{Localizer["console_points"]}");
+            if (goToEnabled) player.PrintToConsole($"{Localizer["console_goto"]}");
+            if (stageTriggerPoses.Count != 0) player.PrintToConsole($"{Localizer["console_stage"]}");
+            player.PrintToConsole($"{Localizer["console_sounds"]}");
+            player.PrintToConsole($"{Localizer["console_hud"]}");
+            player.PrintToConsole($"{Localizer["console_keys"]}");
+            player.PrintToConsole($"{Localizer["console_fov"]}");
 
             if (cpEnabled)
             {
                 if (currentMapName!.Contains("surf_"))
                 {
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_saveloc"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_loadloc"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_prevloc"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_nextloc"));
+                    player.PrintToConsole($"{Localizer["console_saveloc"]}");
+                    player.PrintToConsole($"{Localizer["console_loadloc"]}");
+                    player.PrintToConsole($"{Localizer["console_prevloc"]}");
+                    player.PrintToConsole($"{Localizer["console_nextloc"]}");
                 }
                 else
                 {
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_cp"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_tp"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_prevcp"));
-                    player.PrintToConsole(Localizer.ForPlayer(player, "console_nextcp"));
+                    player.PrintToConsole($"{Localizer["console_cp"]}");
+                    player.PrintToConsole($"{Localizer["console_tp"]}");
+                    player.PrintToConsole($"{Localizer["console_prevcp"]}");
+                    player.PrintToConsole($"{Localizer["console_nextcp"]}");
                 }
             }
 
             if (enableReplays)
             {
-                player.PrintToConsole(Localizer.ForPlayer(player, "console_replay"));
-                player.PrintToConsole(Localizer.ForPlayer(player, "console_replaytop"));
-                player.PrintToConsole(Localizer.ForPlayer(player, "console_replaypb"));
-                player.PrintToConsole(Localizer.ForPlayer(player, "console_replaybonus"));
-                player.PrintToConsole(Localizer.ForPlayer(player, "console_replaybonuspb"));
+                player.PrintToConsole($"{Localizer["console_replay"]}");
+                player.PrintToConsole($"{Localizer["console_replaytop"]}");
+                player.PrintToConsole($"{Localizer["console_replaypb"]}");
+                player.PrintToConsole($"{Localizer["console_replaybonus"]}");
+                player.PrintToConsole($"{Localizer["console_replaybonuspb"]}");
             }
 
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_hideweapon"));
-            player.PrintToConsole(Localizer.ForPlayer(player, "console_spec"));
+            player.PrintToConsole($"{Localizer["console_hideweapon"]}");
+            player.PrintToConsole($"{Localizer["console_spec"]}");
 
-            if (enableStyles) player.PrintToConsole(Localizer.ForPlayer(player, "console_styles"));
+            if (enableStyles) player.PrintToConsole($"{Localizer["console_styles"]}");
         }
 
         public void ForcePlayerSpeed(CCSPlayerController player, string activeWeapon)
@@ -206,9 +204,9 @@ namespace SharpTimer
             int printSpeed = (maxStartingSpeedEnabled && startSpeed > maxStartingSpeed) ? maxStartingSpeed : startSpeed;
             if (!playerTimers[player.Slot].HideChatSpeed)
             {
-                Utils.PrintToChat(player, $"{Localizer.ForPlayer(player, "start_speed")} {ChatColors.Olive}{printSpeed}");
+                Utils.PrintToChat(player, $"{Localizer["start_speed"]} {ChatColors.Olive}{printSpeed}");
             }
-            Utils.PrintLocalizedToSpec(player, "start_speed", ChatColors.Olive + printSpeed.ToString());
+            Utils.PrintToSpec(player, $"{Localizer["start_speed"]} {ChatColors.Olive}{printSpeed}");
         }
       
         private void RemovePlayerCollision(CCSPlayerController? player)
@@ -659,35 +657,35 @@ namespace SharpTimer
                     {
                         timeDifference = $"[{Utils.FormatTimeDifference(newticks, prevSR)}{ChatColors.White}] ";
                     }
-                    if (bonusX != 0) Utils.PrintLocalizedToChatAll("new_server_record_bonus", playerName, bonusX);
+                    if (bonusX != 0) Utils.PrintToChatAll(Localizer["new_server_record_bonus", playerName, bonusX]);
                     else
                     {
-                        Utils.PrintLocalizedToChatAll("new_server_record", playerName);
+                        Utils.PrintToChatAll(Localizer["new_server_record", playerName]);
                         if (playerValid) PlaySound(player, srSound, srSoundAll);
                     }
                     if (discordWebhookPrintSR && discordWebhookEnabled && enableDb) _ = RunEnabled(async () => await AwaitEnabled(DiscordRecordMessage(playerName, newTime, steamID, ranking, timesFinished, true, timeDifferenceNoCol, bonusX, style)));
                 }
                 else if (beatPB)
                 {
-                    if (bonusX != 0) Utils.PrintLocalizedToChatAll("new_pb_record_bonus", playerName, bonusX);
-                    else Utils.PrintLocalizedToChatAll("new_pb_record", playerName);
+                    if (bonusX != 0) Utils.PrintToChatAll(Localizer["new_pb_record_bonus", playerName, bonusX]);
+                    else Utils.PrintToChatAll(Localizer["new_pb_record", playerName]);
                     if (discordWebhookPrintPB && discordWebhookEnabled && enableDb) _ = RunEnabled(async () => await AwaitEnabled(DiscordRecordMessage(playerName, newTime, steamID, ranking, timesFinished, false, timeDifferenceNoCol, bonusX, style)));
                     if (playerValid) PlaySound(player, pbSound);
                 }
                 else
                 {
-                    if (bonusX != 0) Utils.PrintLocalizedToChatAll("map_finish_bonus", playerName, bonusX);
-                    else Utils.PrintLocalizedToChatAll("map_finish", playerName);
+                    if (bonusX != 0) Utils.PrintToChatAll(Localizer["map_finish_bonus", playerName, bonusX]);
+                    else Utils.PrintToChatAll(Localizer["map_finish", playerName]);
                     if (discordWebhookPrintPB && discordWebhookEnabled && timesFinished == 1 && enableDb) _ = RunEnabled(async () => await AwaitEnabled(DiscordRecordMessage(playerName, newTime, steamID, ranking, timesFinished, false, timeDifferenceNoCol, bonusX, style)));
                     if (playerValid) PlaySound(player, timerSound);
                 }
 
                 if (enableDb || bonusX != 0)
-                    Utils.PrintLocalizedToChatAll("map_finish_rank", ranking, timesFinished);
+                    Utils.PrintToChatAll(Localizer["map_finish_rank", ranking, timesFinished]);
 
-                Utils.PrintLocalizedToChatAll("timer_time", newTime, timeDifference);
-                if (enableStyles && style != 0) Utils.PrintLocalizedToChatAll("timer_style", GetNamedStyle(style));
-                if (mode != GetModeName(defaultMode)) Utils.PrintLocalizedToChatAll("timer_mode", mode);
+                Utils.PrintToChatAll(Localizer["timer_time", newTime, timeDifference]);
+                if (enableStyles && style != 0) Utils.PrintToChatAll(Localizer["timer_style", GetNamedStyle(style)]);
+                if (mode != GetModeName(defaultMode))Utils.PrintToChatAll(Localizer["timer_mode", mode]);
                 if (enableReplays && enableSRreplayBot && newSR && (oldticks > newticks || oldticks == 0) && mode == GetModeName(defaultMode))
                     _ = RunEnabled(async () => await AwaitEnabled(SpawnReplayBot()));
                 
@@ -732,10 +730,10 @@ namespace SharpTimer
                     var recordKey = (useStageTriggers || !useCheckpointTriggers)
                         ? "new_stage_server_record"
                         : "new_cp_server_record";
-                    Utils.PrintLocalizedToChatAll(recordKey, playerName);
+                    Utils.PrintToChatAll(Localizer[recordKey, playerName]);
 
                     if (playerValid) PlaySound(player, srSound, stageSoundAll ? true : false);
-                    Utils.PrintLocalizedToChatAll("timer_time", newTime, timeDifference);
+                    Utils.PrintToChatAll(Localizer["timer_time", newTime, timeDifference]);
                     //TODO: Discord webhook stage sr
                     // if (discordWebhookPrintSR && discordWebhookEnabled && enableDb) _ = RunEnabled(async () => await DiscordRecordMessage(playerName, newTime, steamID, ranking, timesFinished, true, timeDifferenceNoCol, bonusX, style));
                 }

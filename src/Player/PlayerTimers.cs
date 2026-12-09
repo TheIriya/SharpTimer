@@ -16,7 +16,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using System.Text.Json;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Utils;
 using SharpTimerAPI.Events;
 
@@ -78,7 +77,7 @@ namespace SharpTimer
 
             if(currentTicks == 0)
             {
-                Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer.ForPlayer(player, "error_savingtime")}");
+                Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer["error_savingtime"]}");
                 playerTimer.IsTimerRunning = false;
                 playerTimer.IsRecordingReplay = false;
                 return;
@@ -88,7 +87,7 @@ namespace SharpTimer
             {
                 if (playerTimer.CurrentMapStage != stageTriggerCount && currentMapOverrideStageRequirement == true)
                 {
-                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer.ForPlayer(player, "error_stagenotmatchfinalone")}({stageTriggerCount})");
+                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer["error_stagenotmatchfinalone"]}({stageTriggerCount})");
                     Utils.LogDebug($"Player current stage: {playerTimers[slot].CurrentMapStage}; Final checkpoint: {stageTriggerCount}");
                     playerTimer.IsTimerRunning = false;
                     playerTimer.IsRecordingReplay = false;
@@ -97,7 +96,7 @@ namespace SharpTimer
 
                 if (playerTimer.CurrentMapCheckpoint != cpTriggerCount && useCheckpointVerification)
                 {
-                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer.ForPlayer(player, "error_checkpointnotmatchfinalone")}({cpTriggerCount})");
+                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer["error_checkpointnotmatchfinalone"]}({cpTriggerCount})");
                     Utils.LogDebug($"Player current checkpoint: {playerTimers[slot].CurrentMapCheckpoint}; Final checkpoint: {cpTriggerCount}");
                     playerTimer.IsTimerRunning = false;
                     playerTimer.IsRecordingReplay = false;
@@ -109,7 +108,7 @@ namespace SharpTimer
             {
                 if (playerTimer.CurrentMapStage != stageTriggerCount && currentMapOverrideStageRequirement == false)
                 {
-                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer.ForPlayer(player, "error_stagenotmatchfinalone")} ({playerTimer.CurrentMapStage}/{stageTriggerCount})");
+                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer["error_stagenotmatchfinalone"]} ({playerTimer.CurrentMapStage}/{stageTriggerCount})");
                     Utils.LogDebug($"Player {player.PlayerName} ({player.SteamID}) tried to finish a map with a current stage of {playerTimer.CurrentMapStage}, but this map has {stageTriggerCount} stages. It is recommended that you review {Server.MapName} for exploits.");
                     playerTimer.IsTimerRunning = false;
                     playerTimer.IsRecordingReplay = false;
@@ -121,7 +120,7 @@ namespace SharpTimer
             {
                 if (playerTimer.CurrentMapCheckpoint != cpTriggerCount && useCheckpointVerification)
                 {
-                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer.ForPlayer(player, "error_checkpointnotmatchfinalone")}({cpTriggerCount})");
+                    Utils.PrintToChat(player, $"{ChatColors.LightRed}{Localizer["error_checkpointnotmatchfinalone"]}({cpTriggerCount})");
                     Utils.LogDebug($"Player current checkpoint: {playerTimers[slot].CurrentMapCheckpoint}; Final checkpoint: {cpTriggerCount}");
                     playerTimer.IsTimerRunning = false;
                     playerTimer.IsRecordingReplay = false;
@@ -206,7 +205,7 @@ namespace SharpTimer
                             
                             if (previousStageTime != 0)
                             {
-                                Utils.PrintLocalizedToSpec(player, "entering_stage", stageTrigger);
+                                Utils.PrintToSpec(player, Localizer["entering_stage", stageTrigger]);
                                 Utils.PrintToSpec(player, $"Time: {ChatColors.White}[{primaryChatColor}{formattedStageTicks}{ChatColors.White}] " +
                                                                 $" [{Utils.FormatTimeDifference(playerStageTicks, previousStageTime)}{ChatColors.White}]" +
                                                                 $" {(previousStageTime != srStageTime && enableStageSR ? $"[SR {Utils.FormatTimeDifference(playerStageTicks, srStageTime)}{ChatColors.White}]" : "")}");
@@ -218,7 +217,7 @@ namespace SharpTimer
 
                                 if (!playerTimers[slot].HideChatSpeed)
                                 {
-                                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "entering_stage", stageTrigger));
+                                    Utils.PrintToChat(player, Localizer["entering_stage", stageTrigger]);
                                     Utils.PrintToChat(player, $"Time: {ChatColors.White}[{primaryChatColor}{formattedStageTicks}{ChatColors.White}] " +
                                                                     $" [{Utils.FormatTimeDifference(playerStageTicks, previousStageTime)}{ChatColors.White}]" +
                                                                     $" {(previousStageTime != srStageTime && enableStageSR ? $"[SR {Utils.FormatTimeDifference(playerStageTicks, srStageTime)}{ChatColors.White}]" : "")}");
@@ -302,7 +301,7 @@ namespace SharpTimer
                             //TO-DO: Add player setting to enabled/disable printing time comparisons to chat
                             if (previousStageTime != 0)
                             {
-                                Utils.PrintLocalizedToSpec(player, "checkpoint_number", playerTimer.CurrentMapCheckpoint);
+                                Utils.PrintToSpec(player, Localizer["checkpoint_number", playerTimer.CurrentMapCheckpoint]);
                                 Utils.PrintToSpec(player, $"Time: {ChatColors.White}[{primaryChatColor}{Utils.FormatTime(playerTimerTicks)}{ChatColors.White}] " +
                                                                $" [{Utils.FormatTimeDifference(playerTimerTicks, previousStageTime)}{ChatColors.White}]" +
                                                                $" {(previousStageTime != srStageTime ? $"[SR {Utils.FormatTimeDifference(playerTimerTicks, srStageTime)}{ChatColors.White}]" : "")}");
@@ -314,7 +313,7 @@ namespace SharpTimer
 
                                 if (!playerTimers[slot].HideChatSpeed)
                                 {
-                                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "checkpoint_number", playerTimer.CurrentMapCheckpoint));
+                                    Utils.PrintToChat(player, Localizer["checkpoint_number", playerTimer.CurrentMapCheckpoint]);
                                     Utils.PrintToChat(player, $"Time: {ChatColors.White}[{primaryChatColor}{Utils.FormatTime(playerTimerTicks)}{ChatColors.White}] " +
                                                                 $" [{Utils.FormatTimeDifference(playerTimerTicks, previousStageTime)}{ChatColors.White}]" +
                                                                 $" {(previousStageTime != srStageTime ? $"[SR {Utils.FormatTimeDifference(playerTimerTicks, srStageTime)}{ChatColors.White}]" : "")}");
@@ -407,7 +406,7 @@ namespace SharpTimer
                             //TO-DO: Add player setting to enabled/disable printing time comparisons to chat
                             if (previousStageTime != 0)
                             {
-                                Utils.PrintLocalizedToSpec(player, "bonus_checkpoint_number", bonusCheckpointTrigger);
+                                Utils.PrintToSpec(player, Localizer["bonus_checkpoint_number", bonusCheckpointTrigger]);
                                 Utils.PrintToSpec(player, $"Time: {ChatColors.White}[{primaryChatColor}{Utils.FormatTime(playerTimerTicks)}{ChatColors.White}] " +
                                                                $" [{Utils.FormatTimeDifference(playerTimerTicks, previousStageTime)}{ChatColors.White}]" +
                                                                $" {(previousStageTime != srStageTime ? $"[SR {Utils.FormatTimeDifference(playerTimerTicks, srStageTime)}{ChatColors.White}]" : "")}");
@@ -419,7 +418,7 @@ namespace SharpTimer
 
                                 if (!playerTimers[slot].HideChatSpeed)
                                 {
-                                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "bonus_checkpoint_number", bonusCheckpointTrigger));
+                                    Utils.PrintToChat(player, Localizer["bonus_checkpoint_number", bonusCheckpointTrigger]);
                                     Utils.PrintToChat(player, $"Time: {ChatColors.White}[{primaryChatColor}{Utils.FormatTime(playerTimerTicks)}{ChatColors.White}] " +
                                                                    $" [{Utils.FormatTimeDifference(playerTimerTicks, previousStageTime)}{ChatColors.White}]" +
                                                                    $" {(previousStageTime != srStageTime ? $"[SR {Utils.FormatTimeDifference(playerTimerTicks, srStageTime)}{ChatColors.White}]" : "")}");

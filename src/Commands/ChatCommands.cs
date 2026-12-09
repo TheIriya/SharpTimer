@@ -17,7 +17,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -108,7 +107,7 @@ namespace SharpTimer
             if (ReplayCheck(player))
                 return;
 
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "available_replay_cmds"));
+            Utils.PrintToChat(player, Localizer["available_replay_cmds"]);
 
             _ = RunEnabled(async () => await AwaitEnabled(ReplayHandler(player, slot, "1", "69", "unknown", 0, playerTimers[slot].currentStyle, false, playerTimers[slot].Mode)));
         }
@@ -325,7 +324,7 @@ namespace SharpTimer
             if ((srSteamID == "null" || srPlayerName == "null" || srTime == 0) && !self)
             {
                 NextFrameEnabled(() => {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_sr_replay"));
+                    Utils.PrintToChat(player, Localizer["no_sr_replay"]);
                     RespawnPlayer(player);
                 });
                 return;
@@ -370,13 +369,11 @@ namespace SharpTimer
                 }
 
                 if (wr)
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "replaying_world_top", top10));
+                    Utils.PrintToChat(player, Localizer["replaying_world_top", top10]);
                 else if (!self)
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "replaying_server_top", top10));
+                    Utils.PrintToChat(player, Localizer["replaying_server_top", top10]);
                 else
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "replaying_pb"));
-
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "replay_safe_mode_reminder"));
+                    Utils.PrintToChat(player, Localizer["replaying_pb"]);
             });
         }
 
@@ -398,13 +395,13 @@ namespace SharpTimer
 
             if (!playerTimers[slot].IsTimerBlocked || !playerTimers[slot].IsReplaying)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_replay"));
+                Utils.PrintToChat(player, Localizer["no_replay"]);
                 return;
             }
 
             if (playerTimers[slot].IsReplaying)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "ending_replay"));
+                Utils.PrintToChat(player, Localizer["ending_replay"]);
                 playerTimers[slot].IsReplaying = false;
                 ResetReplayPosture(player);
 
@@ -480,9 +477,9 @@ namespace SharpTimer
             playerTimers[slot].HideChatSpeed = !playerTimers[slot].HideChatSpeed;
 
             if (playerTimers[slot].HideChatSpeed)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "printtime_hidden"));
+                Utils.PrintToChat(player, Localizer["printtime_hidden"]);
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "printtime_shown"));
+                Utils.PrintToChat(player, Localizer["printtime_shown"]);
 
             if (enableDb)
             {
@@ -513,9 +510,9 @@ namespace SharpTimer
             playerTimers[slot].HideTimerHud = !playerTimers[slot].HideTimerHud;
 
             if (playerTimers[slot].HideTimerHud)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "hud_hidden"));
+                Utils.PrintToChat(player, Localizer["hud_hidden"]);
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "hud_shown"));
+                Utils.PrintToChat(player, Localizer["hud_shown"]);
 
             Utils.LogDebug($"Hide Timer HUD set to: {playerTimers[slot].HideTimerHud} for {playerName}");
 
@@ -546,9 +543,9 @@ namespace SharpTimer
             playerTimers[slot].HideKeys = playerTimers[slot].HideKeys ? false : true;
 
             if (playerTimers[slot].HideKeys)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "keys_hidden"));
+                Utils.PrintToChat(player, Localizer["keys_hidden"]);
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "keys_shown"));
+                Utils.PrintToChat(player, Localizer["keys_shown"]);
 
             Utils.LogDebug($"Hide Timer HUD set to: {playerTimers[slot].HideKeys} for {playerName}");
 
@@ -579,9 +576,9 @@ namespace SharpTimer
             playerTimers[slot].SoundsEnabled = playerTimers[slot].SoundsEnabled ? false : true;
 
             if (playerTimers[slot].SoundsEnabled)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "sounds_on"));
+                Utils.PrintToChat(player, Localizer["sounds_on"]);
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "sounds_off"));
+                Utils.PrintToChat(player, Localizer["sounds_off"]);
 
             Utils.LogDebug($"Timer Sounds set to: {playerTimers[slot].SoundsEnabled} for {playerName}");
 
@@ -756,7 +753,7 @@ namespace SharpTimer
             {
                 Utils.LogDebug("css_topbonus conversion failed. The input string is not a valid integer.");
 
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "invalid_bonus_stage"));
+                Utils.PrintToChat(player, Localizer["invalid_bonus_stage"]);
                 return;
             }
 
@@ -805,18 +802,18 @@ namespace SharpTimer
                 if (sortedRecords.Count == 0)
                 {
                     if (bonusX != 0)
-                        Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "no_records_available_bonus", bonusX, currentMapNamee));
+                        Utils.PrintToChat(player!, Localizer["no_records_available_bonus", bonusX, currentMapNamee]);
                     else
-                        Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "no_records_available", currentMapNamee));
+                        Utils.PrintToChat(player!, Localizer["no_records_available", currentMapNamee]);
                     return;
                 }
 
                 List<string> printStatements;
 
                 if (bonusX != 0)
-                    printStatements = [$" {Localizer.ForPlayer(player!, "top10_records_bonus", GetNamedStyle(style), bonusX, currentMapNamee)}"];
+                    printStatements = [$" {Localizer["top10_records_bonus", GetNamedStyle(style), bonusX, currentMapNamee]}"];
                 else
-                    printStatements = [$" {Localizer.ForPlayer(player!, "top10_records", GetNamedStyle(style), currentMapNamee)}"];
+                    printStatements = [$" {Localizer["top10_records", GetNamedStyle(style), currentMapNamee]}"];
 
                 int rank = 1;
 
@@ -831,7 +828,7 @@ namespace SharpTimer
 
                     string replayIndicator = enableReplays ? (showReplays ? $"{ChatColors.Red}◉" : "") : "";
 
-                    printStatements.Add($" {Localizer.ForPlayer(player!, "records_map", rank, _playerName, replayIndicator, Utils.FormatTime(timerTicks))}");
+                    printStatements.Add($" {Localizer["records_map", rank, _playerName, replayIndicator, Utils.FormatTime(timerTicks)]}");
                     rank++;
                 }
 
@@ -928,20 +925,20 @@ namespace SharpTimer
                         if (!IsPlayerOrSpectator(player))
                             return;
 
-                        string rankMessage = Localizer.ForPlayer(player!, "current_rank", GetRankColorForChat(player!), ranking);
+                        string rankMessage = Localizer["current_rank", GetRankColorForChat(player!), ranking];
 
                         if (useGlobalRanks)
-                            rankMessage += Localizer.ForPlayer(player!, "current_rank_points", serverPoints, serverPlacement);
+                            rankMessage += Localizer["current_rank_points", serverPoints, serverPlacement];
 
                         Utils.PrintToChat(player!, rankMessage);
 
                         if (pbTicks != 0)
-                            Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "current_pb", currentMapName!, Utils.FormatTime(pbTicks), mapPlacement));
+                            Utils.PrintToChat(player!, Localizer["current_pb", currentMapName!, Utils.FormatTime(pbTicks), mapPlacement]);
                         
                         if (playerTimers[slot].CachedBonusInfo.Any())
                         {
                             foreach (var bonusPb in playerTimers[slot].CachedBonusInfo.OrderBy(x => x.Key))
-                                Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "current_bonus_pb", bonusPb.Key!, Utils.FormatTime(bonusPb.Value.PbTicks), bonusPb.Value.Placement!));
+                                Utils.PrintToChat(player!, $"{Localizer["current_bonus_pb", bonusPb.Key!, Utils.FormatTime(bonusPb.Value.PbTicks), bonusPb.Value.Placement!]}");
                         }
                     });
                 }
@@ -985,7 +982,7 @@ namespace SharpTimer
             NextFrameEnabled(() =>
             {
                 if (!IsPlayerOrSpectator(player)) return;
-                Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "current_sr", currentMapName!));
+                Utils.PrintToChat(player!, Localizer["current_sr", currentMapName!]);
             });
 
             foreach (var kvp in sortedRecords.Take(1))
@@ -995,7 +992,7 @@ namespace SharpTimer
                 NextFrameEnabled(() =>
                 {
                     if (!IsPlayerOrSpectator(player)) return;
-                    Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "current_sr_player", playerName!, Utils.FormatTime(timerTicks)));
+                    Utils.PrintToChat(player!, Localizer["current_sr_player", playerName!, Utils.FormatTime(timerTicks)]);
                 });
             }
         }
@@ -1010,8 +1007,6 @@ namespace SharpTimer
             {
                 if (!IsAllowedPlayer(player) || respawnEnabled == false)
                     return;
-
-                if (IsSafeModeBlocking(player!)) return;
 
                 var slot = player!.Slot;
                 var playerName = player.PlayerName;
@@ -1042,7 +1037,7 @@ namespace SharpTimer
                     }
                     else
                     {
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_respawnpos_bonus_index", 1));
+                        Utils.PrintToChat(player, Localizer["no_respawnpos_bonus_index", 1]);
                     }
                     NextFrameEnabled(() =>
                     {
@@ -1059,7 +1054,7 @@ namespace SharpTimer
                 if (!int.TryParse(command.ArgString, out int bonusX))
                 {
                     Utils.LogDebug("css_rb conversion failed. The input string is not a valid integer.");
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_respawnpos_bonus"));
+                    Utils.PrintToChat(player, Localizer["no_respawnpos_bonus_rb"]);
                     return;
                 }
 
@@ -1079,7 +1074,7 @@ namespace SharpTimer
                     Utils.LogDebug($"{player.PlayerName} css_rb {bonusX} to {bonusRespawnPoses[bonusX]}");
                 }
                 else
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_respawnpos_bonus"));
+                    Utils.PrintToChat(player, Localizer["no_respawnpos_bonus"]);
 
                 NextFrameEnabled(() =>
                 {
@@ -1119,7 +1114,7 @@ namespace SharpTimer
 
             if (useTriggers == false)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "map_using_manual_zones"));
+                Utils.PrintToChat(player, Localizer["map_using_manual_zones"]);
                 return;
             }
 
@@ -1137,10 +1132,10 @@ namespace SharpTimer
 
                     playerTimers[slot].SetRespawnPos = positionString;
                     playerTimers[slot].SetRespawnAng = rotationString;
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "saved_custom_respawnpos"));
+                    Utils.PrintToChat(player, Localizer["saved_custom_respawnpos"]);
                 }
                 else
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "not_inside_startzone"));
+                    Utils.PrintToChat(player, Localizer["not_inside_startzone"]);
             }
             else
             {
@@ -1152,10 +1147,10 @@ namespace SharpTimer
 
                     playerTimers[slot].SetRespawnPos = positionString;
                     playerTimers[slot].SetRespawnAng = rotationString;
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "saved_custom_respawnpos"));
+                    Utils.PrintToChat(player, Localizer["saved_custom_respawnpos"]);
                 }
                 else
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "not_inside_startzone"));
+                    Utils.PrintToChat(player, Localizer["not_inside_startzone"]);
             }
         }
 
@@ -1188,14 +1183,14 @@ namespace SharpTimer
                 if (!int.TryParse(command.ArgString, out int stageX))
                 {
                     Utils.LogDebug("css_stage conversion failed. The input string is not a valid integer.");
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "stages_enter_valid"));
+                    Utils.PrintToChat(player, Localizer["stages_enter_valid"]);
                     return;
                 }
 
                 if (useStageTriggers == false)
                 {
                     Utils.LogDebug("css_stage failed useStages is false.");
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "stages_unavalible"));
+                    Utils.PrintToChat(player, Localizer["stages_unavalible"]);
                     return;
                 }
 
@@ -1212,7 +1207,7 @@ namespace SharpTimer
                 }
                 else
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "stages_unavalible_respawnpos", stageX));
+                    Utils.PrintToChat(player, Localizer["stages_unavalible_respawnpos", stageX]);
                 }
 
                 NextFrameEnabled(() =>
@@ -1253,8 +1248,6 @@ namespace SharpTimer
             if (!IsAllowedPlayer(player) || respawnEnabled == false)
                 return;
 
-            if (IsSafeModeBlocking(player!)) return;
-
             var slot = player!.Slot;
             var playerName = player.PlayerName;
 
@@ -1265,7 +1258,7 @@ namespace SharpTimer
 
             if (playerTimers[slot].IsReplaying)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "ending_replay"));
+                Utils.PrintToChat(player, Localizer["ending_replay"]);
                 playerTimers[slot].IsReplaying = false;
                 ResetReplayPosture(player);
 
@@ -1376,18 +1369,18 @@ namespace SharpTimer
 
             if (!isLinux && !enableDb)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "styles_not_supported"));
+                Utils.PrintToChat(player, Localizer["styles_not_supported"]);
                 return;
             }
             if (!enableStyles)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "styles_disabled"));
+                Utils.PrintToChat(player, Localizer["styles_disabled"]);
                 return;
             }
 
             if (!player!.PlayerPawn.Value!.AbsVelocity.IsZero())
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "styles_moving"));
+                Utils.PrintToChat(player, Localizer["styles_moving"]);
                 return;
             }
 
@@ -1407,9 +1400,9 @@ namespace SharpTimer
             {
                 for (int i = 0; i < 13; i++) //runs 13 times for the 13 styles
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "styles_list", i, GetNamedStyle(i)));
+                    Utils.PrintToChat(player, Localizer["styles_list", i, GetNamedStyle(i)]);
                 }
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_example"));
+                Utils.PrintToChat(player, Localizer["style_example"]);
                 return;
             }
 
@@ -1431,10 +1424,10 @@ namespace SharpTimer
                     case 11:
                     case 12:
                         setStyle(player, desiredStyleInt);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(desiredStyleInt)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(desiredStyleInt)]);
                         break;
                     default:
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_not_found", desiredStyleInt));
+                        Utils.PrintToChat(player, Localizer["style_not_found", desiredStyleInt]);
                         break;
                 }
                 RespawnPlayer(player);
@@ -1448,70 +1441,70 @@ namespace SharpTimer
                     case "normal":
                     case "nrm":
                         setStyle(player, 0);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(0)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(0)]);
                         break;
                     case "lowgravity":
                     case "lowgrav":
                     case "lg":
                         setStyle(player, 1);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(1)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(1)]);
                         break;
                     case "sideways":
                     case "sw":
                         setStyle(player, 2);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(2)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(2)]);
                         break;
                     case "wonly":
                     case "onlyw":
                         setStyle(player, 3);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(3)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(3)]);
                         break;
                     case "400vel":
                         setStyle(player, 4);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(4)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(4)]);
                         break;
                     case "highgravity":
                     case "highgrav":
                     case "hg":
                         setStyle(player, 5);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(5)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(5)]);
                         break;
                     case "aonly":
                     case "onlya":
                         setStyle(player, 6);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(6)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(6)]);
                         break;
                     case "donly":
                     case "onlyd":
                         setStyle(player, 7);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(7)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(7)]);
                         break;
                     case "sonly":
                     case "onlys":
                         setStyle(player, 8);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(8)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(8)]);
                         break;
                     case "halfsideways":
                     case "hsw":
                         setStyle(player, 9);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(9)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(9)]);
                         break;
                     case "fastforward":
                     case "ff":
                         setStyle(player, 10);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(10)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(10)]);
                         break;
                     case "parachute":
                     case "para":
                         setStyle(player, 11);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(11)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(11)]);
                         break;
                     case "tas":
                         setStyle(player, 12);
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_set", GetNamedStyle(12)));
+                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(12)]);
                         break;
                     default:
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "style_not_found", styleLowerCase));
+                        Utils.PrintToChat(player, Localizer["style_not_found", styleLowerCase]);
                         break;
                 }
                 RespawnPlayer(player);
@@ -1578,7 +1571,7 @@ namespace SharpTimer
                         if (playerTimers[slot].SetRespawnPos != null && playerTimers[slot].SetRespawnAng != null)
                             TeleportPlayerWithViewAngles(player, Utils.ParseVector_t(playerTimers[slot].SetRespawnPos!), Utils.ParseQAngle_t(playerTimers[slot].SetRespawnAng!), new Vector_t(0, 0, 0));
                         else
-                            Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_respawnpos"));
+                            Utils.PrintToChat(player, Localizer["no_respawnpos"]);
                     }
                 }
                 else
@@ -1586,7 +1579,7 @@ namespace SharpTimer
                     if (currentEndPos != null)
                         TeleportPlayerWithViewAngles(player, currentEndPos, player.PlayerPawn.Value!.EyeAngles.ToQAngle_t(), new Vector_t(0, 0, 0));
                     else
-                        Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_endpos"));
+                        Utils.PrintToChat(player, Localizer["no_endpos"]);
                 }
 
                 NextFrameEnabled(() =>
@@ -1616,8 +1609,6 @@ namespace SharpTimer
             if (!IsAllowedPlayer(player))
                 return;
 
-            if (IsSafeModeBlocking(player!)) return;
-
             var slot = player!.Slot;
             var playerName = player.PlayerName;
 
@@ -1632,13 +1623,13 @@ namespace SharpTimer
                     player.ExecuteClientCommandFromServer("css_r");
                     return;
                 }
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "map_no_stages"));
+                Utils.PrintToChat(player, Localizer["map_no_stages"]);
                 return;
             }
 
             if (!playerTimers.TryGetValue(slot, out PlayerTimerInfo? playerTimer) || playerTimer.CurrentMapStage == 0)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "error_occured"));
+                Utils.PrintToChat(player, Localizer["error_occured"]);
                 Utils.LogDebug("Failed to get playerTimer or playerTimer.CurrentMapStage == 0.");
                 return;
             }
@@ -1654,7 +1645,7 @@ namespace SharpTimer
                     Utils.LogDebug($"{playerName} css_rs");
                 }
                 else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "stages_unavalible_respawnpos"));
+                    Utils.PrintToChat(player, Localizer["stages_unavalible_respawnpos"]);
             }
             catch (Exception ex)
             {
@@ -1689,9 +1680,9 @@ namespace SharpTimer
             playerTimers[slot].IsRecordingReplay = false;
 
             if (playerTimers[slot].IsTimerBlocked)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "timer_disabled"));
+                Utils.PrintToChat(player, Localizer["timer_disabled"]);
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "timer_enabled"));
+                Utils.PrintToChat(player, Localizer["timer_enabled"]);
 
             playerTimers[slot].IsTimerRunning = false;
             playerTimers[slot].TimerTicks = 0;
@@ -1753,9 +1744,9 @@ namespace SharpTimer
             if (CommandCooldown(player))
                 return;
 
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "info_version", ModuleVersion));
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "info_os", RuntimeInformation.OSDescription));
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "info_runtime", RuntimeInformation.RuntimeIdentifier));
+            Utils.PrintToChat(player, Localizer["info_version", ModuleVersion]);
+            Utils.PrintToChat(player, Localizer["info_os", RuntimeInformation.OSDescription]);
+            Utils.PrintToChat(player, Localizer["info_runtime", RuntimeInformation.RuntimeIdentifier]);
         }
 
         [ConsoleCommand("css_hide", "Hides players")]
@@ -1863,7 +1854,7 @@ namespace SharpTimer
 
             if (!isPlayerFound)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "goto_player_not_found"));
+                Utils.PrintToChat(player, Localizer["goto_player_not_found"]);
                 return;
             }
 
@@ -1877,7 +1868,7 @@ namespace SharpTimer
 
             if (foundPlayer != null && playerTimers[slot].IsTimerBlocked)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "goto_player", foundPlayer.PlayerName));
+                Utils.PrintToChat(player, Localizer["goto_player", foundPlayer.PlayerName]);
 
                 if (player != null && IsAllowedPlayer(foundPlayer) && playerTimers[slot].IsTimerBlocked)
                 {
@@ -1888,7 +1879,7 @@ namespace SharpTimer
                 }
             }
             else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "goto_player_not_found"));
+                Utils.PrintToChat(player, Localizer["goto_player_not_found"]);
         }
 
         [ConsoleCommand("css_cp", "Sets a checkpoint")]
@@ -1911,31 +1902,11 @@ namespace SharpTimer
             SetPlayerCP(player, command, slot);
         }
 
-        [ConsoleCommand("css_safe", "Toggle safe mode to block checkpoint teleports and respawn commands")]
-        [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
-        public void SafeModeCommand(CCSPlayerController? player, CommandInfo command)
-        {
-            if (!IsEnabled || !IsAllowedPlayer(player)) return;
-
-            var timer = playerTimers[player!.Slot];
-            timer.SafeMode = !timer.SafeMode;
-            Utils.PrintToChat(player,
-                Localizer.ForPlayer(player, timer.SafeMode ? "safe_mode_enabled" : "safe_mode_disabled"));
-        }
-
-        private bool IsSafeModeBlocking(CCSPlayerController player)
-        {
-            if (!playerTimers.TryGetValue(player.Slot, out var timer) || !timer.SafeMode) return false;
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "safe_mode_blocked"));
-            PlaySound(player, cpSoundError);
-            return true;
-        }
-
         public void SetPlayerCP(CCSPlayerController? player, CommandInfo command, int slot)
         {
             if (((PlayerFlags)player!.Pawn.Value!.Flags & PlayerFlags.FL_ONGROUND) != PlayerFlags.FL_ONGROUND && removeCpRestrictEnabled == false)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "cant_use_checkpoint_in_air", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")));
+                Utils.PrintToChat(player, Localizer["cant_use_checkpoint_in_air", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
                 PlaySound(player, cpSoundError);
                 return;
             }
@@ -1974,7 +1945,7 @@ namespace SharpTimer
             playerTimers[slot].CheckpointIndex = checkpointCount - 1;
 
             // Print the chat message with the checkpoint count
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "checkpoint_set", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint"), checkpointCount));
+            Utils.PrintToChat(player, Localizer["checkpoint_set", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint"), checkpointCount]);
             PlaySound(player, cpSound);
             Utils.LogDebug($"{player.PlayerName} css_cp to {checkpointCount} {positionString} {rotationString} {speedString}");
         }
@@ -1987,8 +1958,6 @@ namespace SharpTimer
             if (!IsEnabled) return;
             if (!IsAllowedPlayer(player) || cpEnabled == false)
                 return;
-
-            if (IsSafeModeBlocking(player!)) return;
 
             var slot = player!.Slot;
             var playerName = player.PlayerName;
@@ -2003,7 +1972,6 @@ namespace SharpTimer
 
         public void TpPlayerCP(CCSPlayerController player, CommandInfo command, int slot)
         {
-            if (IsSafeModeBlocking(player)) return;
             if (ReplayCheck(player))
                 return;
 
@@ -2016,7 +1984,7 @@ namespace SharpTimer
             // Check if the player has any checkpoints
             if (!playerCheckpoints.ContainsKey(slot) || playerCheckpoints[slot].Count == 0)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_checkpoint_set", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"));
+                Utils.PrintToChat(player, Localizer["no_checkpoint_set", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"]);
                 PlaySound(player, cpSoundError);
                 return;
             }
@@ -2041,7 +2009,7 @@ namespace SharpTimer
 
             // Play a sound or provide feedback to the player
             PlaySound(player, tpSound);
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "used_recent_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")));
+            Utils.PrintToChat(player, Localizer["used_recent_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
             Utils.LogDebug($"{player.PlayerName} css_tp to {position} {rotation} {speed}");
         }
 
@@ -2053,8 +2021,6 @@ namespace SharpTimer
             if (!IsEnabled) return;
             if (!IsAllowedPlayer(player) || cpEnabled == false)
                 return;
-
-            if (IsSafeModeBlocking(player!)) return;
 
             var slot = player!.Slot;
             var playerName = player.PlayerName;
@@ -2069,7 +2035,7 @@ namespace SharpTimer
 
             if (!playerCheckpoints.TryGetValue(slot, out List<PlayerCheckpoint>? checkpoints) || checkpoints.Count == 0)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_checkpoint_set", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")));
+                Utils.PrintToChat(player, Localizer["no_checkpoint_set", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
                 return;
             }
 
@@ -2102,7 +2068,7 @@ namespace SharpTimer
 
                 // Play a sound or provide feedback to the player
                 PlaySound(player, tpSound);
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "used_previous_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")));
+                Utils.PrintToChat(player, Localizer["used_previous_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
                 Utils.LogDebug($"{player.PlayerName} css_prevcp to {position} {rotation}");
             }
         }
@@ -2115,8 +2081,6 @@ namespace SharpTimer
             if (!IsEnabled) return;
             if (!IsAllowedPlayer(player) || cpEnabled == false)
                 return;
-
-            if (IsSafeModeBlocking(player!)) return;
 
             var slot = player!.Slot;
             var playerName = player.PlayerName;
@@ -2131,7 +2095,7 @@ namespace SharpTimer
 
             if (!playerCheckpoints.TryGetValue(slot, out List<PlayerCheckpoint>? checkpoints) || checkpoints.Count == 0)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "no_checkpoint_set", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"));
+                Utils.PrintToChat(player, Localizer["no_checkpoint_set", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"]);
                 return;
             }
 
@@ -2163,7 +2127,7 @@ namespace SharpTimer
 
                 // Play a sound or provide feedback to the player
                 PlaySound(player, tpSound);
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "used_checkpoint", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"));
+                Utils.PrintToChat(player, Localizer["used_checkpoint", currentMapName!.Contains("surf_") ? "loc" : "checkpoint"]);
                 Utils.LogDebug($"{playerName} css_nextcp to {position} {rotation}");
             }
         }

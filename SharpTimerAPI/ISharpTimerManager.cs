@@ -9,7 +9,6 @@ public interface ISharpTimerManager
 
     public void RestartTimer(CCSPlayerController player);
     public bool IsTimerOn(CCSPlayerController player);
-    public bool IsSafeModeEnabled(CCSPlayerController player);
     public void ToggleTimer(CCSPlayerController player);
     public void BlockTimerCmd(CCSPlayerController player, bool block);
     public void BlockRespawnCmd(CCSPlayerController player, bool block);

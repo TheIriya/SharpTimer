@@ -15,7 +15,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Text.Json;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using FixVectorLeak;
 
 namespace SharpTimer
@@ -209,7 +208,7 @@ namespace SharpTimer
                 double secondsRemaining = (playerTimer.CmdCooldown - DateTime.Now).TotalSeconds;
                 if (secondsRemaining > 0)
                 {
-                    Utils.PrintToChat(player, Localizer.ForPlayer(player, "command_cooldown", secondsRemaining));
+                    Utils.PrintToChat(player, Localizer["command_cooldown", secondsRemaining]);
                     return true;
                 }
                 else
@@ -225,7 +224,7 @@ namespace SharpTimer
         {
             if (!playerTimers[player!.Slot].IsTimerBlocked)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "stop_using_timer"));
+                Utils.PrintToChat(player, Localizer["stop_using_timer"]);
                 return true;
             }
             return false;
@@ -235,7 +234,7 @@ namespace SharpTimer
         {
             if (playerTimers[player!.Slot].IsReplaying)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "end_your_replay"));
+                Utils.PrintToChat(player, Localizer["end_your_replay"]);
                 return true;
             }
             return false;
@@ -247,7 +246,7 @@ namespace SharpTimer
             {
                 if (playerTimers[player.Slot].currentStyle == 12)
                     return true;
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "cant_use_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")));
+                Utils.PrintToChat(player, Localizer["cant_use_checkpoint", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
                 PlaySound(player, cpSoundError);
                 return false;
             }

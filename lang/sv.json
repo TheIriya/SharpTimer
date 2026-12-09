@@ -52,7 +52,6 @@
   "no_replay": "Ingen Replay spelas just nu",
   "end_your_replay": "Avsluta din nuvarande replay först {lime}!stopreplay",
   "available_replay_cmds": "Tillgängliga replay cmds: {lime}!replaypb{default} | {lime}!replaytop <1-10>{default} | {lime}!replaysr{default}",
-  "replay_safe_mode_reminder": "Tips: skriv {lime}!safe{default} för att förhindra oavsiktliga kontrollpunkts- eller respawn-kommandon medan du tittar.",
   "no_sr_replay": "Inga Server Rekord att spela upp!",
   "replaying_server_top": "Uppspelar Server Top {0} skriv {lime}!stop eller {lime}!stopreplay {default}för att avsluta replay",
   "replaying_pb": "Uppspelar ditt PB skriv {lime}!stop eller {lime}!stopreplay {default}för att avsluta replay",
@@ -87,9 +86,6 @@
 
   //checkpoints
   "checkpoint_set": "{0} placerad! {lime}#{1}",
-  "safe_mode_enabled": "Säkert läge aktiverat. Kontrollpunkts- och respawn-kommandon är blockerade.",
-  "safe_mode_disabled": "Säkert läge inaktiverat.",
-  "safe_mode_blocked": "Säkert läge är på. Skriv {lime}!safe{default} för att använda kontrollpunkts- eller respawn-kommandon.",
   "checkpoint_number": "Kontrollpunkt: {0}",
   "bonus_checkpoint_number": "Bonus-kontrollpunkt: {0}",
   "no_checkpoint_set": "Inga {0} är placerade!",
@@ -124,7 +120,6 @@
   //help console Localizer
   "Check_console": "Kolla din konsol för en lista över tillgängliga kommandon!",
   "console_r": "• !r (css_r) - Respawnar dig",
-  "console_safe": "• !safe (css_safe) - Växlar säkert läge som blockerar kontrollpunkts- och respawn-kommandon",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Respawnar dig till en bonus",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Spara en custom respawn plats inom start triggern",
   "console_top": "• !top (css_top) - Listar topp 10 rekord på denna karta",

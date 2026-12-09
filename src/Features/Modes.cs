@@ -1,7 +1,6 @@
 using System.Globalization;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Cvars;
@@ -162,7 +161,7 @@ public partial class SharpTimer
 
         if (!player!.PlayerPawn.Value!.AbsVelocity.IsZero())
         {
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "modes_moving"));
+            Utils.PrintToChat(player, Localizer["modes_moving"]);
             return;
         }
 
@@ -182,17 +181,17 @@ public partial class SharpTimer
 
             for (int i = 0; i < modes.Length; i++)
             {
-                Utils.PrintToChat(player, Localizer.ForPlayer(player, "modes_list", i, GetModeName(modes[i])));
+                Utils.PrintToChat(player, Localizer["modes_list", i, GetModeName(modes[i])]);
             }
 
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "mode_example"));
+            Utils.PrintToChat(player, Localizer["mode_example"]);
             return;
         }
 
         if (TryParseMode(desiredMode.ToLower(), out Mode newMode))
         {
             SetPlayerMode(player, newMode);
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "mode_set", GetModeName(newMode)));
+            Utils.PrintToChat(player, Localizer["mode_set", GetModeName(newMode)]);
             AddEnabledTimer(0.1f, () =>
             {
                 RespawnPlayer(player);
@@ -200,7 +199,7 @@ public partial class SharpTimer
         }
         else
         {
-            Utils.PrintToChat(player, Localizer.ForPlayer(player, "mode_not_found", desiredMode));
+            Utils.PrintToChat(player, Localizer["mode_not_found", desiredMode]);
         }
     }
 
