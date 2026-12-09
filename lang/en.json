@@ -137,6 +137,9 @@
 
   // Other
   "command_cooldown": "Command is on cooldown. Chill...",
+  "safe_mode_enabled": "Safe mode enabled. Checkpoint teleports and !r are blocked. Use !safe or /safe to turn it off.",
+  "safe_mode_disabled": "Safe mode disabled. Checkpoint teleports and !r are available again.",
+  "safe_mode_blocked": "Safe mode is enabled. Use !safe or /safe to allow checkpoint teleports and !r.",
   "error_occured": "{lightred}Error occured.",
   "info_version": "This server is running SharpTimer v{0}",
   "info_os": "OS: {0}",
@@ -147,6 +150,8 @@
   "disconnect_message": "Player {red}{0} {default}disconnected!",
   "afk_message": "{red}You are about to be moved to AFK!",
   "start_speed": "Start speed:",
+  "split_time": "Time",
+  "split_speed": "Speed",
   "goto_player": "Teleporting to {lime}{0}",
   "goto_player_not_found": "{lightred}Player name not found! If the name contains spaces please try {lime}!goto 'some name'",
 
@@ -158,6 +163,7 @@
   // Help Console
   "Check_console": "Check your console for a list of available commands!",
   "console_r": "• !r (css_r) - Respawns you",
+  "console_safe": "• !safe / /safe (css_safe) - Toggle protection against checkpoint teleports and !r. Off when joining the server.",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - Respawns you to a bonus",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - Save a custom respawn point within the start trigger",
   "console_top": "• !top (css_top) - Lists top 10 records on this map",

@@ -15,6 +15,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Utils;
 using System.Drawing;
@@ -779,6 +780,11 @@ namespace SharpTimer
             return null;
         }
 
+        public string FormatOrdinal(int number, CultureInfo language)
+        {
+            return language.TwoLetterISOLanguageName == "en" ? FormatOrdinal(number) : number.ToString(language);
+        }
+
         public string FormatOrdinal(int number)
         {
             if (number % 100 >= 11 && number % 100 <= 13)
@@ -914,10 +920,15 @@ namespace SharpTimer
         public void PrintToChat(CCSPlayerController player, string message)
         {
             if (!Plugin.IsEnabled) return;
-            player.PrintToChat($" {Localizer["prefix"]} {message}");
+            player.PrintToChat($" {Localizer.ForPlayer(player, "prefix")} {message}");
         }
 
         public void PrintToSpec(CCSPlayerController target, string message)
+        {
+            PrintToSpec(target, _ => message);
+        }
+
+        public void PrintToSpec(CCSPlayerController target, Func<CCSPlayerController, string> message)
         {
             if (!Plugin.IsEnabled) return;
             if (target == null || !target.IsValid) return;
@@ -932,15 +943,24 @@ namespace SharpTimer
 
                 if (spectator.Pawn.Value!.ObserverServices!.ObserverTarget.Index == target.Pawn.Index)
                 {
-                    spectator.PrintToChat($"{Localizer["prefix"]} *{target.PlayerName}* - {message}");
+                    spectator.PrintToChat($"{Localizer.ForPlayer(spectator, "prefix")} *{target.PlayerName}* - {message(spectator)}");
                 }
             }
         }
 
         public void PrintToChatAll(string message)
         {
+            PrintToChatAll(_ => message);
+        }
+
+        public void PrintToChatAll(Func<CCSPlayerController, string> message)
+        {
             if (!Plugin.IsEnabled) return;
-            Server.PrintToChatAll($" {Localizer["prefix"]} {message}");
+            foreach (var player in Utilities.GetPlayers())
+            {
+                if (!player.IsValid || player.IsBot || player.IsHLTV) continue;
+                PrintToChat(player, message(player));
+            }
         }
 
         public int PlayersCount()

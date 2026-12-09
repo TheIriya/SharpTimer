@@ -12,4 +12,6 @@ public interface ISharpTimerManager
     public void ToggleTimer(CCSPlayerController player);
     public void BlockTimerCmd(CCSPlayerController player, bool block);
     public void BlockRespawnCmd(CCSPlayerController player, bool block);
+    // Older providers retain their existing behavior until they implement safe mode.
+    public bool IsSafeModeEnabled(CCSPlayerController player) => false;
 }

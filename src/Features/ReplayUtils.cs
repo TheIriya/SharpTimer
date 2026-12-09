@@ -15,6 +15,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Memory;
@@ -411,7 +412,7 @@ namespace SharpTimer
                 else
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer["replay_dont_exist"]));
+                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist")));
                 }
             }
             catch (Exception ex)
@@ -433,7 +434,7 @@ namespace SharpTimer
                 if (!File.Exists(playerReplaysPath))
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer["replay_dont_exist"]));
+                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist")));
                     return;
                 }
 

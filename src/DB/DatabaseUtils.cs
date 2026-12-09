@@ -17,6 +17,7 @@ using System.Text.Json;
 using MySqlConnector;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
@@ -968,9 +969,9 @@ namespace SharpTimer
                                     beatPB,
                                     bonusX, style, dBtimesFinished));
                                 
-                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer["gained_points",
+                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "gained_points",
                                     playerName, Convert.ToInt32(newPts - oldPts),
-                                    newPts]));
+                                    newPts)));
                             }
 
                             if (enableReplays)
@@ -1113,9 +1114,9 @@ namespace SharpTimer
                                     beatPB,
                                     bonusX, style, dBtimesFinished));
                                 
-                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer["gained_points",
+                                NextFrameEnabled(() => Utils.PrintToChat(player!, Localizer.ForPlayer(player!, "gained_points",
                                     playerName, Convert.ToInt32(newPts - oldPts),
-                                    newPts]));
+                                    newPts)));
                             }
                             
                             NextFrameEnabled(() =>
@@ -1426,7 +1427,7 @@ namespace SharpTimer
                                 if (connectMsgEnabled)
                                     NextFrameEnabled(() =>
                                         Utils.PrintToChatAll(
-                                            $"{Localizer["connected_message", playerName, Utils.FormatOrdinal(timesConnected)]}"));
+                                            recipient => Localizer.ForPlayer(recipient, "connected_message", playerName, Utils.FormatOrdinal(timesConnected, recipient.GetLanguage()))));
                             }
                         }
                         else
@@ -1483,7 +1484,7 @@ namespace SharpTimer
                                     Utils.LogDebug($"Got player stats from database for {playerName}"));
                                 if (connectMsgEnabled)
                                     NextFrameEnabled(() =>
-                                        Utils.PrintToChatAll($"{Localizer["connected_message_first", playerName]}"));
+                                        Utils.PrintToChatAll(recipient => Localizer.ForPlayer(recipient, "connected_message_first", playerName)));
                             }
                         }
                     }
@@ -2383,7 +2384,7 @@ namespace SharpTimer
                                 NextFrameEnabled(() =>
                                 {
                                     if (IsPlayerOrSpectator(player))
-                                        Utils.PrintToChat(player, Localizer["top_10_points"]);
+                                        Utils.PrintToChat(player, Localizer.ForPlayer(player!, "top_10_points"));
                                 });
 
                                 int rank = 0;
@@ -2400,7 +2401,7 @@ namespace SharpTimer
                                         {
                                             if (IsPlayerOrSpectator(player))
                                                 Utils.PrintToChat(player,
-                                                    Localizer["top_10_points_list", currentRank, playerName, points]);
+                                                    Localizer.ForPlayer(player!, "top_10_points_list", currentRank, playerName, points));
                                         });
                                     }
                                 }

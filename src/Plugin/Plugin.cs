@@ -1,4 +1,5 @@
 using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Timers;
 using FixVectorLeak;
 using System.Text;
@@ -789,13 +790,13 @@ public partial class SharpTimer
                     return;
                 }
 
-                NextFrameEnabled(() => Utils.PrintToChatAll(Localizer["current_sr", currentMapName!]));
+                NextFrameEnabled(() => Utils.PrintToChatAll(player => Localizer.ForPlayer(player, "current_sr", currentMapName!)));
 
                 var serverRecord = cachedSortedRecords.FirstOrDefault();
                 string playerName = serverRecord.Value.PlayerName!; // Get the player name from the dictionary value
                 int timerTicks = serverRecord.Value.TimerTicks; // Get the timer ticks from the dictionary value
                 NextFrameEnabled(() =>
-                    Utils.PrintToChatAll(Localizer["current_sr_player", playerName, Utils.FormatTime(timerTicks)]));
+                    Utils.PrintToChatAll(player => Localizer.ForPlayer(player, "current_sr_player", playerName, Utils.FormatTime(timerTicks))));
             });
         }, TimerFlags.REPEAT);
 
@@ -808,7 +809,8 @@ public partial class SharpTimer
 
         var timer = AddEnabledTimer(adMessagesTimer, () =>
         {
-            List<string> allAdMessages = [.. GetAdMessages()];
+            var adMessageKeys = GetAdMessageKeys();
+            var customMessages = new List<string>();
 
             var customAdMessageFilePath = Path.Join(gameDir + "/csgo/cfg/SharpTimer/admessages.txt");
             if (File.Exists(customAdMessageFilePath))
@@ -817,41 +819,38 @@ public partial class SharpTimer
                 var nonEmptyCustomAds = customAdMessages
                     .Where(ad => !string.IsNullOrEmpty(ad) && !ad.TrimStart().StartsWith("//")).ToList();
 
-                allAdMessages.AddRange(nonEmptyCustomAds);
+                customMessages.AddRange(nonEmptyCustomAds);
             }
 
+            int selection = Random.Shared.Next(adMessageKeys.Count + customMessages.Count);
             NextFrameEnabled(() =>
-                Utils.PrintToChatAll($"{Utils.ReplaceVars(allAdMessages[new Random().Next(allAdMessages.Count)])}"));
+                Utils.PrintToChatAll(player => Utils.ReplaceVars(selection < adMessageKeys.Count
+                    ? Localizer.ForPlayer(player, adMessageKeys[selection])
+                    : customMessages[selection - adMessageKeys.Count])));
         }, TimerFlags.REPEAT);
 
         isADMessagesTimerRunning = true;
     }
 
-    private List<string> GetAdMessages()
+    private List<string> GetAdMessageKeys()
     {
-        var adMessages = new List<string>()
+        var messages = new List<string>
         {
-            $"{Localizer["ad_see_all_commands"]}",
-            $"{(enableReplays ? $"{Localizer["ad_replay_pb"]}" : "")}",
-            $"{(enableReplays ? $"{Localizer["ad_replay_sr"]}" : "")}",
-            $"{(enableReplays ? $"{Localizer["ad_replay_top"]}" : "")}",
-            $"{(enableReplays ? $"{Localizer["ad_replay_bonus"]}" : "")}",
-            $"{(enableReplays ? $"{Localizer["ad_replay_bonus_pb"]}" : "")}",
-            $"{(globalRanksEnabled ? $"{Localizer["ad_points"]}" : "")}",
-            $"{(respawnEnabled ? $"{Localizer["ad_respawn"]}" : "")}",
-            $"{(respawnEnabled ? $"{Localizer["ad_start_pos"]}" : "")}",
-            $"{(topEnabled ? $"{Localizer["ad_top"]}" : "")}",
-            $"{(rankEnabled ? $"{Localizer["ad_rank"]}" : "")}",
-            $"{(cpEnabled ? $"{(currentMapName!.Contains("surf_") ? $"{Localizer["ad_save_loc"]}" : $"{Localizer["ad_cp"]}")}" : "")}",
-            $"{(cpEnabled ? $"{(currentMapName!.Contains("surf_") ? $"{Localizer["ad_load_loc"]}" : $"{Localizer["ad_tp"]}")}" : "")}",
-            $"{(goToEnabled ? $"{Localizer["ad_goto"]}" : "")}",
-            $"{(fovChangerEnabled ? $"{Localizer["ad_fov"]}" : "")}",
-            $"{Localizer["ad_sounds"]}",
-            $"{Localizer["ad_hud"]}",
-            $"{Localizer["ad_keys"]}",
-            $"{(enableStyles ? $"{Localizer["ad_styles"]}" : "")}",
+            "ad_see_all_commands", "ad_sounds", "ad_hud", "ad_keys"
         };
 
-        return adMessages;
+        if (enableReplays)
+            messages.AddRange(["ad_replay_pb", "ad_replay_sr", "ad_replay_top", "ad_replay_bonus", "ad_replay_bonus_pb"]);
+        if (globalRanksEnabled) messages.Add("ad_points");
+        if (respawnEnabled) messages.AddRange(["ad_respawn", "ad_start_pos"]);
+        if (topEnabled) messages.Add("ad_top");
+        if (rankEnabled) messages.Add("ad_rank");
+        if (cpEnabled)
+            messages.AddRange(currentMapName!.Contains("surf_") ? ["ad_save_loc", "ad_load_loc"] : ["ad_cp", "ad_tp"]);
+        if (goToEnabled) messages.Add("ad_goto");
+        if (fovChangerEnabled) messages.Add("ad_fov");
+        if (enableStyles) messages.Add("ad_styles");
+
+        return messages;
     }
 }

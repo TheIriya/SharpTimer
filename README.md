@@ -119,6 +119,12 @@ The default is `1`; `false` and `true` are also accepted. Run the command withou
 
 Disabling cancels timers and pending callbacks, stops gameplay hooks, commands, HUDs, replays, advertisements and API actions, and restores saved player/server settings. Enabling initializes the current map and connected players with fresh timers. Completed records are retained. Configuration commands remain available while disabled.
 
+### Player safe mode
+
+Use `!safe`, `/safe` or the console command `css_safe` to toggle safe mode. It starts off whenever a player joins the server. While enabled, it blocks checkpoint teleports (`tp`, `loadloc`, `prevcp`, `prevloc`, `nextcp`, `nextloc`) and restarting with `!r`, `/r`, `!!r` or `css_r`. Death and team changes preserve the setting. Map changes and reinitializing SharpTimer reset it.
+
+The `sharptimer:manager` capability exposes `IsSafeModeEnabled(CCSPlayerController player)`. The compatible [MovementHud](https://github.com/TheIriya/CS2-MovementHud) integration queries it before `tp`, `tp1` and `tp2`, including when `mh_sharptimer_guard` is disabled. Deploy the updated SharpTimer plugin, shared API and MovementHud plugin together.
+
 ### Zone editing with gunshots
 
 Open the regular zone tool with `!zone`: `!1` selects the start zone, `!2` the end zone, `!3` the respawn point and `!4` saves. `!fakezones` is an alias.

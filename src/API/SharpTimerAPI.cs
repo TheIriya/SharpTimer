@@ -8,8 +8,13 @@ public class SharpTimerAPI_Manager : ISharpTimerManager
 {
     public void RestartTimer(CCSPlayerController player)
     {
-        if (!SharpTimer.Instance.IsEnabled) return;
+        if (!SharpTimer.Instance.IsEnabled || IsSafeModeEnabled(player)) return;
         SharpTimer.Instance.RespawnPlayer(player);
+    }
+
+    public bool IsSafeModeEnabled(CCSPlayerController player)
+    {
+        return SharpTimer.Instance.IsSafeModeEnabled(player);
     }
 
     public bool IsTimerOn(CCSPlayerController player)

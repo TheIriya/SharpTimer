@@ -69,6 +69,8 @@
   // Settings
   "hud_shown": "HUD : {green}显示",
   "hud_hidden": "HUD : {red}隐藏",
+  "printtime_shown": "检查点/阶段聊天提示已{green}显示",
+  "printtime_hidden": "检查点/阶段聊天提示已{red}隐藏",
   "keys_shown": "按键: {green}显示",
   "keys_hidden": "按键: {red}隐藏",
   "sounds_on": "声音: {green}打开",
@@ -135,6 +137,9 @@
 
   // Other
   "command_cooldown": "命令正在冷却中，请稍等...",
+  "safe_mode_enabled": "安全模式已开启，禁止读点和 !r 重开。输入 !safe 或 /safe 可关闭。",
+  "safe_mode_disabled": "安全模式已关闭，已允许读点和 !r 重开。",
+  "safe_mode_blocked": "安全模式已开启，请先输入 !safe 或 /safe 关闭，再读点或使用 !r 重开。",
   "error_occured": "{lightred}发生错误。",
   "info_version": "此服务器运行 SharpTimer v{0}",
   "info_os": "操作系统: {0}",
@@ -145,6 +150,8 @@
   "disconnect_message": "玩家 {red}{0} {default}断开连接!",
   "afk_message": "{red}你即将到达 AFK 检测!",
   "start_speed": "起始速度:",
+  "split_time": "时间",
+  "split_speed": "速度",
   "goto_player": "正在传送到 {lime}{0}",
   "goto_player_not_found": "{lightred}未找到玩家名称!如果名称包含空格，请尝试 {lime}!goto '名称'",
   
@@ -154,8 +161,9 @@
   "error_checkpointnotmatchfinalone": "保存时间错误：玩家当前检查点与最终检查点不匹配{0}",
 
   // Help Console (控制台项)
-  "check_console": "检查你的控制台以查看可用命令列表！",
+  "Check_console": "检查你的控制台以查看可用命令列表！",
   "console_r": "• !r (css_r) - 使你复活",
+  "console_safe": "• !safe / /safe (css_safe) - 切换安全模式，开启后禁止读点和 !r 重开，每次进入服务器默认关闭",
   "console_rb": "• !rb <#> / !b <#> (css_rb / css_b) - 将你复活到一个奖励点",
   "console_setresp": "• !setresp / !startpos (css_setresp / css_startpos) - 在起始触发器内保存自定义复活点",
   "console_top": "• !top (css_top) - 列出此地图的前 10 名记录",
