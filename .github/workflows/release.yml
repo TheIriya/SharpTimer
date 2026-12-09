@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       notes:
-        description: Release notes in Markdown. Leave empty to use a changelog link.
+        description: Release notes in Markdown. Leave empty to use the version's release notes.
         required: false
         type: string
 
@@ -154,10 +154,17 @@ jobs:
             NOTES="${NOTES}"$'\n\n'"**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${TAG}"
           fi
 
-          printf '%s\n' "${RELEASE_NOTES:-$NOTES}" > release-notes.md
+          NOTES_FILE=".github/release-notes/${VERSION}.md"
+          if [ -n "$RELEASE_NOTES" ]; then
+            printf '%s\n' "$RELEASE_NOTES" > release-notes.md
+          elif [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release-notes.md
+          else
+            printf '%s\n' "$NOTES" > release-notes.md
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${{ steps.zip.outputs.artifact }}" --clobber
-            if [ -n "$RELEASE_NOTES" ]; then
+            if [ -n "$RELEASE_NOTES" ] || [ -f "$NOTES_FILE" ]; then
               gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md
             fi
           else
