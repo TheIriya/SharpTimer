@@ -1,0 +1,151 @@
+/* All positions use screen anchors. Leave the crosshair and bottom inventory clear. */
+.STCanvas {
+    width: 100%;
+    height: 100%;
+}
+.STCanvas Label {
+    font-family: Stratum2, 'Arial Unicode MS';
+    font-weight: bold;
+    color: #f5f8fb;
+    text-shadow: 0px 1px 3px 2.0 #000000aa;
+}
+.STOptional { visibility: collapse; }
+.STOptional.STOn { visibility: visible; }
+
+.STBoard, .STWatch {
+    flow-children: down;
+    background-color: #0a1019a6;
+    border: 1px solid #ffffff1c;
+    border-radius: 8px;
+    padding: 11px 16px 13px 16px;
+}
+.STBoard {
+    width: 314px;
+    margin-left: 2%;
+    margin-top: 3%;
+}
+.STBoard .STHeading {
+    width: 100%;
+    font-size: 18px;
+    color: #a9e2ff;
+    padding-bottom: 6px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #ffffff29;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.STRow {
+    flow-children: right;
+    width: 100%;
+    height: 26px;
+}
+.STRow .STCaption {
+    width: 58px;
+    vertical-align: center;
+    color: #c1cbd5;
+    font-size: 16px;
+}
+.STRow .STValue, .STRow .STBest, .STRow .STBestGap {
+    vertical-align: center;
+    font-size: 19px;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.STRow .STValue, .STRow .STBestGap { width: fill-parent-flow(1); }
+.STRow .STBest { max-width: 218px; }
+.STRow .STBestGap {
+    margin-left: 7px;
+    font-size: 17px;
+    color: #ff6969;
+}
+.STRow .STGold { color: #ffdf91; }
+.STRow .STPercent {
+    visibility: collapse;
+    width: 61px;
+    margin-right: 6px;
+    vertical-align: center;
+    font-size: 19px;
+    white-space: nowrap;
+    text-overflow: shrink;
+    color: #99ebb0;
+}
+.STBoard.STReplay .STPercent { visibility: visible; }
+.STBoard.STReplay .STRankValue {
+    color: #ff6969;
+    font-size: 17px;
+}
+.STBoard.STReplay .STBest { color: #a9e2ff; }
+
+.STReadout, .STClock {
+    horizontal-align: center;
+    vertical-align: top;
+}
+.STReadout {
+    flow-children: down;
+    margin-top: 55%;
+}
+.STReadout .STSpeed {
+    horizontal-align: center;
+    font-size: 42px;
+    color: #8cd3ff;
+}
+.STMetrics, .STKeyRow {
+    flow-children: right;
+    horizontal-align: center;
+}
+.STMetrics Label {
+    margin: 0px 7px;
+    font-size: 23px;
+}
+.STMetrics .STPre { color: #99ebb0; }
+.STMetrics .STSync { color: #ecacff; }
+.STKeys {
+    /* Fit both rows between the center menu and the team emblem. */
+    horizontal-align: center;
+    vertical-align: bottom;
+    margin-bottom: 8.4%;
+    flow-children: down;
+}
+.STKey {
+    width: 49px;
+    height: 26px;
+    margin: 2px 3px;
+    background-color: #07101980;
+    border: 1.5px solid #ecf5ff73;
+    border-radius: 5px;
+}
+.STKey Label {
+    align: center center;
+    font-size: 18px;
+    color: #ecf5ffd9;
+}
+.STKey.STDown {
+    background-color: #25aa82e8;
+    border-color: #a7ffdc;
+    box-shadow: 0px 0px 7px 0px #62ffb866;
+}
+.STKey.STDown Label { color: #ffffff; }
+.STCanvas .STClock {
+    margin-top: 66.6%;
+    font-size: 32px;
+    color: #ffdf91;
+}
+
+.STWatch {
+    horizontal-align: right;
+    vertical-align: center;
+    margin-right: 2%;
+    width: 184px;
+}
+.STWatch .STWatchHeading {
+    color: #bdccd9;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+.STWatch .STViewers {
+    width: 100%;
+    font-size: 16px;
+    line-height: 21px;
+    text-overflow: ellipsis;
+    max-height: 135px;
+}

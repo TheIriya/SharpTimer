@@ -6,6 +6,15 @@ namespace SharpTimer;
 
 internal sealed class HudAppearance
 {
+    public static (string Percent, string Frames) FormatReplayProgress(int currentFrame, int totalFrames)
+    {
+        if (totalFrames <= 0) return ("0.0%", "[0/0]");
+        int current = Math.Clamp(currentFrame, 0, totalFrames);
+        // Truncate so only the last frame can reach 100.0%.
+        long tenths = 1000L * current / totalFrames;
+        return ($"{tenths / 10}.{tenths % 10}%", $"[{current}/{totalFrames}]");
+    }
+
     private static readonly string[] LayoutTokens =
     ["replay", "timer", "speed", "preSpeed", "sync", "placement", "recordPlacement", "stage", "info", "mapInfo", "mode", "style", "bonus", "serverRecord", "serverRecordTime", "keys", "progress"];
     private static readonly Regex TokenPattern = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);

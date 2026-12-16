@@ -8,6 +8,9 @@
   <ItemGroup>
     <Compile Include="../../src/Features/HudAppearance.cs" Link="HudAppearance.cs" />
     <Compile Include="../../src/Features/HudSpeedMetrics.cs" Link="HudSpeedMetrics.cs" />
+    <Compile Include="../../src/Features/PanoramaFrame.cs" Link="PanoramaFrame.cs" />
+    <None Include="../../panorama/layout/custom_game/sharptimer_hud.xml" Link="panorama/layout/custom_game/sharptimer_hud.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../panorama/styles/custom_game/sharptimer_hud.css" Link="panorama/styles/custom_game/sharptimer_hud.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../cfg/SharpTimer/example.*hud.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

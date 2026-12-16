@@ -8,6 +8,7 @@ CounterStrikeSharp.API.dll
 /src/Properties/PublishProfiles/FolderProfile.pubxml
 /src/Properties/PublishProfiles/FolderProfile.pubxml.user
 /Build
+/panorama/.workshop-id
 SharpTimer-main.sln.DotSettings.user
 
 # IDE settings and local publish profiles

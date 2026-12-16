@@ -126,4 +126,5 @@ finally
     File.Delete(tempFile);
 }
 
+PanoramaTests.Run(Check);
 Console.WriteLine($"Passed {passed} HUD appearance checks.");

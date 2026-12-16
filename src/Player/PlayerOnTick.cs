@@ -33,6 +33,8 @@ namespace SharpTimer
                 int currentTick = Server.TickCount;
 
                 UpdateGameRestartFlag();
+                bool updateHud = currentTick % (64 / hudTickrate) == 0;
+                if (updateHud && _usePanorama) PreparePanorama(currentTick);
 
                 foreach (CCSPlayerController player in connectedPlayers.Values)
                 {
@@ -50,10 +52,7 @@ namespace SharpTimer
 
                     if ((CsTeam)player.TeamNum == CsTeam.Spectator || !player.PawnIsAlive)
                     {
-                        if (currentTick % (64 / hudTickrate) != 0)
-                            continue;
-
-                        SpectatorOnTick(player);
+                        if (updateHud) SpectatorOnTick(player);
                         continue;
                     }
 
@@ -61,18 +60,24 @@ namespace SharpTimer
                     {
                         if (playerTimer.IsAddingStartZone || playerTimer.IsAddingEndZone || playerTimer.IsAddingBonusStartZone || playerTimer.IsAddingBonusEndZone)
                         {
+                            HidePanorama(player);
                             OnTickZoneTool(player);
                             continue;
                         }
 
                         if (!IsAllowedPlayer(player))
                         {
+                            HidePanorama(player);
                             InvalidateTimer(player);
                             continue;
                         }
 
                         var playerPawn = player.PlayerPawn?.Value;
-                        if (playerPawn == null) continue;
+                        if (playerPawn == null)
+                        {
+                            HidePanorama(player);
+                            continue;
+                        }
 
                         PlayerButtons? playerButtons = player.Buttons;
                         Vector_t playerSpeed = playerPawn.AbsVelocity.ToVector_t();
@@ -87,7 +92,11 @@ namespace SharpTimer
                                 playerTimer.AFKWarned = false;
                                 playerTimer.AFKTicks = 0;
                             }
-                            else continue;
+                            else
+                            {
+                                HidePanorama(player);
+                                continue;
+                            }
                         }
 
                         if (playerTimer.AFKTicks >= afkSeconds*48 && !playerTimer.AFKWarned && afkWarning)
@@ -125,7 +134,7 @@ namespace SharpTimer
                         // remove jumping in startzone
                         if (!startzoneJumping && playerTimer.inStartzone)
                         {
-                            if((playerButtons & PlayerButtons.Jump) != 0 || playerTimer.MovementService!.LegacyJump.OldJumpPressed)
+                            if ((playerButtons & PlayerButtons.Jump) != 0 || playerTimer.MovementService?.LegacyJump.OldJumpPressed == true)
                                 playerPawn.AbsVelocity.Z = 0f;
                         }
 
@@ -317,15 +326,11 @@ namespace SharpTimer
                         }
 
                         // timer hud content
-                        if (currentTick % (64 / hudTickrate) != 0)
-                            continue;
-
-                        string hudContent = GetHudContent(playerTimer, player);
-
-                        player.PrintToCenterHtml(string.IsNullOrEmpty(hudContent) ? " " : hudContent);
+                        if (!updateHud) continue;
+                        RenderHud(playerTimer, player, player);
                         
-                        // idk what this is for
-                        playerTimer.MovementService!.LegacyJump.OldJumpPressed = false;
+                        if (playerTimer.MovementService is { } movement)
+                            movement.LegacyJump.OldJumpPressed = false;
                     }
                 }
             }
@@ -335,41 +340,69 @@ namespace SharpTimer
             }
         }
 
-        private string GetHudContent(PlayerTimerInfo playerTimer, CCSPlayerController player, bool? showKeys = null)
+        private void RenderHud(PlayerTimerInfo playerTimer, CCSPlayerController player, CCSPlayerController viewer)
         {
             var appearance = playerTimer.IsReplaying ? _replayHud : _timerHud;
-            PlayerButtons? playerButtons = player.Buttons;
-            ReplayHudMetrics? replayHudMetrics = null;
-            if (playerTimer.IsReplaying)
+            PlayerReplays? replay = null;
+            if (playerTimer.IsReplaying && !playerReplays.TryGetValue(player.Slot, out replay))
             {
-                if (playerReplays.TryGetValue(player.Slot, out var replay))
-                {
-                    playerButtons = replay.LastPlaybackButtons;
-                    replayHudMetrics = replay.HudMetrics;
-                }
-                else playerButtons = null;
+                HidePanorama(viewer);
+                return;
             }
+            var playerButtons = replay == null ? player.Buttons : replay.LastPlaybackButtons.GetValueOrDefault();
+            // The player's own update clears OldJumpPressed before some viewers are processed.
+            if (replay == null && playerTimer.MovementService?.LegacyJump.OldJumpPressed == true)
+                playerTimer.LastHudJumpTick = Server.TickCount;
+            bool jumpPressed = replay == null && playerTimer.LastHudJumpTick == Server.TickCount;
+            ReplayHudMetrics? replayHudMetrics = replay?.HudMetrics;
             Vector_t playerSpeed = player.PlayerPawn!.Value!.AbsVelocity.ToVector_t();
-            bool keyEnabled = keysOverlayEnabled && (showKeys ?? !playerTimer.HideKeys);
-            bool hudEnabled = !playerTimer.HideTimerHud && hudOverlayEnabled;
+            var preferences = playerTimers[viewer.Slot];
+            bool keyEnabled = keysOverlayEnabled && !preferences.HideKeys;
+            bool hudEnabled = hudOverlayEnabled && !preferences.HideTimerHud;
             Vector3 velocity = new(playerSpeed.X, playerSpeed.Y, playerSpeed.Z);
             if (playerTimer.IsReplaying && replayHudMetrics?.LastSpeed is { } recordedSpeed)
                 velocity = recordedSpeed;
             string formattedPlayerVel = HudSpeedMetrics.Format(HudSpeedMetrics.Measure(velocity, use2DSpeed));
-            double preSpeed = Math.Round(Utils.ParseVector_t(playerTimer.PreSpeed ?? "0 0 0").Length2D());
-            if (playerTimer.IsReplaying && replayHudMetrics?.TakeoffSpeed is { } recordedTakeoffSpeed)
-                preSpeed = recordedTakeoffSpeed;
+            double preSpeed = replay != null
+                ? replay.HudMetrics.TakeoffSpeed ?? 0
+                : Utils.ParseVector_t(playerTimer.PreSpeed ?? "0 0 0").Length2D();
             string formattedPlayerPre = HudSpeedMetrics.Format(preSpeed);
             string time = playerTimer.IsBonusTimerRunning
                 ? Utils.FormatTime(playerTimer.BonusTimerTicks)
-                : playerTimer.IsReplaying
-                    ? Utils.FormatTime(playerReplays[player.Slot].CurrentPlaybackFrame)
+                : replay != null
+                    ? Utils.FormatTime(replay.CurrentPlaybackFrame)
                     : Utils.FormatTime(playerTimer.TimerTicks);
-            string mapInfo = GetMapDataLine();
-            int serverRecordBonus = playerTimer.IsBonusTimerRunning
+            int serverRecordBonus = replay?.BonusX ?? (playerTimer.IsBonusTimerRunning
                 ? playerTimer.BonusStage
-                : playerTimer.CurrentZoneInfo.InBonusStartZone ? playerTimer.CurrentZoneInfo.CurrentBonusNumber : 0;
-            var serverRecordData = GetHudServerRecord(serverRecordBonus, playerTimer.currentStyle, playerTimer.Mode);
+                : playerTimer.CurrentZoneInfo.InBonusStartZone ? playerTimer.CurrentZoneInfo.CurrentBonusNumber : 0);
+            int recordStyle = replay?.Style ?? playerTimer.currentStyle;
+            var serverRecordData = GetHudServerRecord(serverRecordBonus, recordStyle, playerTimer.Mode);
+            var progress = replay != null
+                ? HudAppearance.FormatReplayProgress(replay.CurrentPlaybackFrame, replay.replayFrames.Count)
+                : (Percent: "", Frames: "");
+            if (_usePanorama && _panorama != null)
+            {
+                playerTimer.CachedBonusInfo.TryGetValue(serverRecordBonus, out var bonusRecord);
+                int bestTicks = serverRecordBonus == 0 ? playerTimer.CachedPBTicks : bonusRecord?.PbTicks ?? 0;
+                string? best = serverRecordBonus == 0 ? playerTimer.CachedPB?.Trim()
+                    : bonusRecord is { PbTicks: > 0 } ? Utils.FormatTime(bonusRecord.PbTicks) : null;
+                string? rank = serverRecordBonus == 0 ? playerTimer.CachedMapPlacement : bonusRecord?.Placement;
+                string heading = PanoramaFrame.Heading(playerTimer.Mode);
+                if (enableStyles && recordStyle != 0) heading += "  ·  " + GetNamedStyle(recordStyle);
+                if (serverRecordBonus > 0) heading += $"  ·  Bonus {serverRecordBonus}";
+                if (replay != null) heading += "  ·  回放";
+                bool running = playerTimer.IsTimerRunning || playerTimer.IsBonusTimerRunning || replay != null;
+                var frame = new PanoramaFrame(hudEnabled, keyEnabled, VelocityHudEnabled, StrafeHudEnabled,
+                    replay != null, heading, serverRecordData.Time.Length == 0 ? "—" : serverRecordData.Time,
+                    replay != null ? playerTimer.ReplayHUDString ?? "—" : string.IsNullOrEmpty(best) ? "—" : best,
+                    replay != null ? progress.Frames : string.IsNullOrWhiteSpace(best) ? $"—/{serverRecordData.TotalPlayers}" : rank ?? "—",
+                    formattedPlayerVel, formattedPlayerPre, FormattableString.Invariant($"{playerTimer.Sync:F1}%"),
+                    running ? time : "", _watchers.GetValueOrDefault(player.Slot, ""),
+                    ReadHudKeys(playerButtons, jumpPressed), bestTicks, serverRecordData.Ticks, progress.Percent);
+                if (SendPanorama(viewer, frame)) return;
+            }
+
+            string mapInfo = GetMapDataLine();
             string serverRecord = serverRecordData.Holder.Length > 0
                 ? $"{serverRecordData.Holder} | {serverRecordData.Time}"
                 : "";
@@ -399,9 +432,6 @@ namespace SharpTimer
                 ? $"{playerTimer.CurrentMapStage}/{stageTriggerCount}"
                 : "";
             string placement = playerTimer.IsTimerRunning ? GetPlayerPlacement(player) : "";
-            string progress = playerTimer.IsReplaying && playerReplays.TryGetValue(player.Slot, out var playback)
-                ? $"{playback.CurrentPlaybackFrame}/{playback.replayFrames?.Count ?? 0}"
-                : "";
             var values = new Dictionary<string, string>
             {
                 ["time"] = time,
@@ -418,12 +448,12 @@ namespace SharpTimer
                 ["bonus"] = bonus,
                 ["serverRecord"] = serverRecord,
                 ["serverRecordTime"] = serverRecordTime,
-                ["progress"] = progress,
+                ["progress"] = replay != null ? $"{progress.Percent} {progress.Frames}" : "",
                 ["left"] = (playerButtons & PlayerButtons.Moveleft) != 0 ? appearance.Texts.Left : appearance.Texts.EmptyKey,
                 ["forward"] = (playerButtons & PlayerButtons.Forward) != 0 ? appearance.Texts.Forward : appearance.Texts.EmptyKey,
                 ["right"] = (playerButtons & PlayerButtons.Moveright) != 0 ? appearance.Texts.Right : appearance.Texts.EmptyKey,
                 ["back"] = (playerButtons & PlayerButtons.Back) != 0 ? appearance.Texts.Back : appearance.Texts.EmptyKey,
-                ["jump"] = (playerButtons & PlayerButtons.Jump) != 0 || (!playerTimer.IsReplaying && playerTimer.MovementService!.LegacyJump.OldJumpPressed) ? appearance.Texts.Jump : appearance.Texts.EmptyKey,
+                ["jump"] = (playerButtons & PlayerButtons.Jump) != 0 || jumpPressed ? appearance.Texts.Jump : appearance.Texts.EmptyKey,
                 ["duck"] = (playerButtons & PlayerButtons.Duck) != 0 ? appearance.Texts.Duck : appearance.Texts.EmptyKey
             };
             string formattedInfo = info.Length > 0 ? appearance.Text("info", values) : "";
@@ -482,12 +512,15 @@ namespace SharpTimer
                 ["keys"] = keyEnabled
                     ? appearance.StyledText("keys", appearance.Text("keys", values), "keys", "Keys", appearance.FontClasses.Keys)
                     : "",
-                ["progress"] = hudEnabled && progress.Length > 0
-                    ? appearance.StyledText("progress", appearance.Text("progress", values), "progress", "progress", appearance.FontClasses.Info)
+                ["progress"] = hudEnabled && replay != null
+                    ? appearance.StyledText("progress", appearance.Text("progress", values).Replace(
+                        progress.Percent, $"<font color='#99ebb0'>{progress.Percent}</font>", StringComparison.Ordinal),
+                        "progress", "progress", appearance.FontClasses.Info)
                     : ""
             };
 
-            return appearance.Render(elements);
+            string content = appearance.Render(elements);
+            viewer.PrintToCenterHtml(string.IsNullOrEmpty(content) ? " " : content);
         }
 
         private string GetMapDataLine()
@@ -508,22 +541,22 @@ namespace SharpTimer
 
         public void SpectatorOnTick(CCSPlayerController player)
         {
-            if (!IsAllowedSpectator(player))
-                return;
-
             try
             {
-                var target = specTargets[player.Pawn.Value!.ObserverServices!.ObserverTarget.Index];
-                if (playerTimers.TryGetValue(target.Slot, out PlayerTimerInfo? playerTimer) && IsAllowedPlayer(target))
+                var index = player.Pawn?.Value?.ObserverServices?.ObserverTarget.Index;
+                if (!IsEnabled || index == null || !playerTimers.ContainsKey(player.Slot) ||
+                    !specTargets.TryGetValue(index.Value, out var target) || !target.IsValid ||
+                    !playerTimers.TryGetValue(target.Slot, out var playerTimer) ||
+                    !IsAllowedPlayer(target) || target.PlayerPawn?.Value is not { IsValid: true })
                 {
-                    bool showKeys = playerTimers.TryGetValue(player.Slot, out var spectatorTimer) && !spectatorTimer.HideKeys;
-                    string hudContent = GetHudContent(playerTimer, target, showKeys);
-
-                    player.PrintToCenterHtml(string.IsNullOrEmpty(hudContent) ? " " : hudContent);
+                    HidePanorama(player);
+                    return;
                 }
+                RenderHud(playerTimer, target, player);
             }
             catch (Exception ex)
             {
+                HidePanorama(player);
                 if (ex.Message != "Invalid game event") Utils.LogError($"Error in SpectatorOnTick: {ex.Message}");
             }
         }

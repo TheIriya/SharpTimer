@@ -87,6 +87,10 @@ public partial class SharpTimer
 
     private void StopRuntime()
     {
+        ResetPanorama();
+        _hudServerRecordCache.Clear();
+        _hudServerRecordPending.Clear();
+        _hudServerRecordGenerations.Clear();
         if (_damageHookRegistered)
         {
             RemoveListener<Listeners.OnPlayerTakeDamagePre>(OnPlayerTakeDamagePre);

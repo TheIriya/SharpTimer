@@ -165,7 +165,9 @@ namespace SharpTimer
         public bool IsRankPbReallyCached { get; set; }
         public bool IsSpecTargetCached { get; set; }
         public string? PreSpeed { get; set; }
+        internal int LastHudJumpTick { get; set; } = -1;
         public string? CachedPB { get; set; }
+        public int CachedPBTicks { get; set; }
         public string? CachedMapPlacement { get; set; }
         public Dictionary<int, PlayerBonusPlacementInfo> CachedBonusInfo { get; set; } = new();
 

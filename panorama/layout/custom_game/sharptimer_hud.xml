@@ -1,0 +1,48 @@
+<root>
+    <styles>
+        <include src="file://{resources}/styles/custom_game/sharptimer_hud.css" />
+    </styles>
+    <Panel hittest="false" class="STCanvas">
+        <Panel hittest="false" id="STBoard" class="STOptional STBoard">
+            <Label hittest="false" id="STMode" class="STHeading" text="{s:mode}" />
+            <Panel hittest="false" class="STRow">
+                <Label hittest="false" class="STCaption" text="SR" />
+                <Label hittest="false" id="STRecord" class="STValue STGold" text="{s:sr}" />
+            </Panel>
+            <Panel hittest="false" class="STRow">
+                <Label hittest="false" id="STBestLabel" class="STCaption" text="{s:bestlabel}" />
+                <Label hittest="false" id="STBest" class="STBest" text="{s:pb}" />
+                <Label hittest="false" id="STBestGap" class="STOptional STBestGap" text="{s:pbgap}" />
+            </Panel>
+            <Panel hittest="false" class="STRow">
+                <Label hittest="false" id="STRankLabel" class="STCaption" text="{s:ranklabel}" />
+                <Label hittest="false" id="STPercent" class="STPercent" text="{s:percent}" />
+                <Label hittest="false" id="STRank" class="STValue STRankValue" text="{s:rank}" />
+            </Panel>
+        </Panel>
+        <Panel hittest="false" class="STReadout">
+            <Label hittest="false" id="STSpeed" class="STOptional STSpeed" text="{s:speed}" />
+            <Panel hittest="false" class="STMetrics">
+                <Label hittest="false" id="STPre" class="STOptional STPre" text="{s:pre}" />
+                <Label hittest="false" id="STSync" class="STOptional STSync" text="{s:sync}" />
+            </Panel>
+        </Panel>
+        <Panel hittest="false" id="STKeys" class="STOptional STKeys">
+            <Panel hittest="false" class="STKeyRow">
+                <Panel hittest="false" id="STKeyC" class="STKey"><Label hittest="false" text="C" /></Panel>
+                <Panel hittest="false" id="STKeyW" class="STKey"><Label hittest="false" text="W" /></Panel>
+                <Panel hittest="false" id="STKeyJ" class="STKey"><Label hittest="false" text="J" /></Panel>
+            </Panel>
+            <Panel hittest="false" class="STKeyRow">
+                <Panel hittest="false" id="STKeyA" class="STKey"><Label hittest="false" text="A" /></Panel>
+                <Panel hittest="false" id="STKeyS" class="STKey"><Label hittest="false" text="S" /></Panel>
+                <Panel hittest="false" id="STKeyD" class="STKey"><Label hittest="false" text="D" /></Panel>
+            </Panel>
+        </Panel>
+        <Label hittest="false" id="STClock" class="STOptional STClock" text="{s:time}" />
+        <Panel hittest="false" id="STWatch" class="STOptional STWatch">
+            <Label hittest="false" class="STWatchHeading" text="观战列表" />
+            <Label hittest="false" id="STViewers" class="STViewers" text="{s:viewers}" />
+        </Panel>
+    </Panel>
+</root>

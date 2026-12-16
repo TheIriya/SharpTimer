@@ -47,6 +47,7 @@ namespace SharpTimer
                 CapturePlayerSettings(player);
 
                 int slot = player.Slot;
+                _lastHud.Remove(slot);
                 string playerName = player.PlayerName;
 
                 try
@@ -145,6 +146,8 @@ namespace SharpTimer
             try
             {
                 _playerSettings.Remove(slot);
+                _lastHud.Remove(slot);
+                _watchers.Remove(slot);
                 bool wasTracked = connectedPlayers.Remove(slot);
                 playerTimers.Remove(slot);
                 playerCheckpoints.Remove(slot);

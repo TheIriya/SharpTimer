@@ -49,7 +49,41 @@ All paths below are relative to `game/csgo/cfg/SharpTimer/`.
 | `admessages.txt` | Advertisement messages |
 | `MapData/` | Map zones, metadata and per-map configuration |
 
-### HUD colors and layout
+### Optional Panorama HUD
+
+The standalone `HUD` addon shows mode, server record, personal best, rank, speed, takeoff speed, sync, keys, run time and spectators. Spectators see the target's data with their own `!hud` and `!keys` preferences. Replays show the recorded input, player and playback progress. The layout omits checkpoint and teleport counters.
+
+#### Local preview on Windows
+
+Install CS2 Workshop Tools and start Steam. In PowerShell 7, run these commands from the repository root. Set `$env:CS2_ROOT` to the folder containing `game` and `content` if CS2 is installed outside the default Steam library.
+
+```powershell
+.\scripts\Build-Panorama.ps1
+.\scripts\Build-HudPreview.ps1
+.\scripts\Start-HudPreview.ps1
+```
+
+The first two commands build the UI and generate `hud_test` from the installed Hammer template under `content/csgo_addons/HUD` and `game/csgo_addons/HUD`. The preview skips baked lighting. Edit the [layout](panorama/layout/custom_game/sharptimer_hud.xml) and [styles](panorama/styles/custom_game/sharptimer_hud.css) in the repository and rerun the first command for UI changes. The map builder preserves existing Hammer edits.
+
+Close CS2 and Workshop Tools before running the launcher. It temporarily copies the map, preview script and two UI resources into `game/csgo`, refuses to overwrite existing files and starts a loopback game with `-insecure` for the unsigned local map. Leave PowerShell open until you exit CS2 so it can remove the unchanged copies. Restart CS2 normally for online play. The launcher makes no changes to Steam launch options.
+
+Join a team, move and jump. Speed, takeoff speed, keys and time since first movement come from the preview script. The record, PB, rank, sync and spectator name are sample values. No server plugins are needed for this test. Use `-Diagnostic` to enable console logging and look for `[SharpTimer HUD] Player panels initialized`.
+
+#### Workshop upload from the Windows command line
+
+Run `hud.cmd setup` once with 64-bit Python 3.12 to 3.15 and a current pip. It installs the third-party [WorkshopUploader v0.4.1](https://github.com/sj58320/WorkshopUploader/tree/v0.4.1) CLI and its own Python environment under `%LOCALAPPDATA%\SharpTimer\WorkshopCLI`. The CLI uses bundled native binaries. No Hammer or running game is required.
+
+Run `scripts\Build-Panorama.ps1` in PowerShell 7 after editing the UI. From the repository root, use `.\hud.cmd build` to pack just the compiled layout and stylesheet under `panorama/` offline. Both create and update set the Workshop title to `HUD`. The output in `Build\hud-workshop\Workshop_0` is for verification only.
+
+With the Steam desktop client signed in, run `.\hud.cmd create` once for a new item. The script saves the ID in `panorama\.workshop-id` as soon as Steam assigns it. Use `.\hud.cmd update` for subsequent uploads, including retries after receiving an ID. If no ID was saved, check your Workshop before repeating a create. To target an existing item from an unlinked checkout, use `.\hud.cmd update 1234567890` with your own ID. Each upload sets visibility to unlisted and tags to Custom, Map and Cs2. Check Steam for any pending Workshop agreement.
+
+#### SharpTimer server
+
+Build and deploy SharpTimer as usual. Package the two resources under `Build/panorama-addon/panorama` with a map or addon mounted on both the server and clients. Keep the paths intact. The preview map and its script are for local testing only. The plugin supplies live data directly from SharpTimer and creates its own layout entity.
+
+Run `sharptimer_panorama_hud 1` in the server console or add it to `cfg/SharpTimer/config.cfg`. The plugin cannot detect missing client resources. Use `sharptimer_panorama_hud 0` to return to the default center HTML HUD. The appearance JSON files below apply to that renderer.
+
+### Center HTML HUD colors and layout
 
 The repository ships [`example.hud.json`](cfg/SharpTimer/example.hud.json) and [`example.replay_hud.json`](cfg/SharpTimer/example.replay_hud.json). On first load, these become `hud.json` and `replay_hud.json`. Edit the generated files on your server. To prepare them manually, copy each example and remove the `example.` prefix.
 

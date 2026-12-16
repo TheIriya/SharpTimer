@@ -343,14 +343,25 @@ namespace SharpTimer
             
             if (playerReplays[slot].replayFrames.Count == 0) return;
 
+            playerReplays[slot].BonusX = bonusX;
+            playerReplays[slot].Style = style;
+
             //if (!wr) await GetReplayVIPGif(!self ? srSteamID : pbSteamID, slot);
 
             playerTimers[slot].IsReplaying = true;
 
             if (wr)
                 playerTimers[slot].ReplayHUDString = $"{wrPlayerName} | {wrTime}";
+            else if (!self)
+                playerTimers[slot].ReplayHUDString = $"{srPlayerName} | {Utils.FormatTime(srTime)}";
             else
-                playerTimers[slot].ReplayHUDString = !self ? $"{srPlayerName} | {Utils.FormatTime(srTime)}" : $"{playerName} | {playerTimers[slot].CachedPB}";
+            {
+                var timer = playerTimers[slot];
+                string? best = bonusX == 0 ? timer.CachedPB?.Trim()
+                    : timer.CachedBonusInfo.TryGetValue(bonusX, out var bonus) && bonus.PbTicks > 0
+                        ? Utils.FormatTime(bonus.PbTicks) : null;
+                timer.ReplayHUDString = $"{playerName} | {(string.IsNullOrEmpty(best) ? "—" : best)}";
+            }
 
             playerTimers[slot].IsTimerRunning = false;
             playerTimers[slot].TimerTicks = 0;
@@ -909,7 +920,8 @@ namespace SharpTimer
                 {
                     if (!IsPlayerOrSpectator(player)) return;
                     playerTimers[slot].RankHUDIcon = $"{(!string.IsNullOrEmpty(rankIcon) ? $" {rankIcon}" : "")}";
-                    playerTimers[slot].CachedPB = $"{(pbTicks != 0 ? $" {Utils.FormatTime(pbTicks)}" : "")}";
+                    playerTimers[slot].CachedPBTicks = pbTicks;
+                    playerTimers[slot].CachedPB = pbTicks > 0 ? $" {Utils.FormatTime(pbTicks)}" : "";
                     playerTimers[slot].CachedRank = ranking;
                     playerTimers[slot].CachedMapPlacement = mapPlacement;
 

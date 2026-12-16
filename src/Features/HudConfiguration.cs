@@ -8,16 +8,16 @@ public partial class SharpTimer
 {
     private HudAppearance _timerHud = new();
     private HudAppearance _replayHud = new();
-    private readonly Dictionary<string, (string Holder, string Time, int TotalPlayers)> _hudServerRecordCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Holder, string Time, int TotalPlayers, int Ticks)> _hudServerRecordCache = new(StringComparer.Ordinal);
     private readonly HashSet<string> _hudServerRecordPending = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _hudServerRecordGenerations = new(StringComparer.Ordinal);
 
-    private (string Holder, string Time, int TotalPlayers) GetHudServerRecord(int bonus, int style, string mode)
+    private (string Holder, string Time, int TotalPlayers, int Ticks) GetHudServerRecord(int bonus, int style, string mode)
     {
         string map = currentMapName ?? "";
         string key = $"{map}|{bonus}|{style}|{mode}";
         if (_hudServerRecordCache.TryGetValue(key, out var cached)) return cached;
-        if (!_hudServerRecordPending.Add(key)) return ("", "", 0);
+        if (!_hudServerRecordPending.Add(key)) return ("", "", 0, 0);
         int generation = _hudServerRecordGenerations.GetValueOrDefault(key);
 
         _ = RunEnabled(async () =>
@@ -30,13 +30,14 @@ public partial class SharpTimer
                 int totalPlayers = enableDb
                     ? (await AwaitEnabled(GetSortedRecordsFromDatabase(0, bonus, "", style, mode))).Count
                     : (await AwaitEnabled(Utils.GetSortedRecords(bonus))).Count;
-                string holder = result.Item3 > 0 && result.Item2 != "null" ? result.Item2 : "";
-                string time = result.Item3 > 0 && result.Item2 != "null" ? Utils.FormatTime(result.Item3) : "";
+                int ticks = result.Item3 > 0 && result.Item2 != "null" ? result.Item3 : 0;
+                string holder = ticks > 0 ? result.Item2 : "";
+                string time = ticks > 0 ? Utils.FormatTime(ticks) : "";
                 NextFrameEnabled(() =>
                 {
                     _hudServerRecordPending.Remove(key);
                     if (currentMapName == map && _hudServerRecordGenerations.GetValueOrDefault(key) == generation)
-                        _hudServerRecordCache[key] = (holder, time, totalPlayers);
+                        _hudServerRecordCache[key] = (holder, time, totalPlayers, ticks);
                 });
             }
             catch (Exception ex)
@@ -49,7 +50,7 @@ public partial class SharpTimer
             }
         });
 
-        return ("", "", 0);
+        return ("", "", 0, 0);
     }
 
     private void RefreshHudRecordsAfterFinish(int bonus, int style, string mode)
@@ -85,6 +86,7 @@ public partial class SharpTimer
                         current.Mode != mode || current.currentStyle != style) return;
                     if (bonus == 0)
                     {
+                        current.CachedPBTicks = pbTicks;
                         current.CachedPB = pbTicks > 0 ? $" {Utils.FormatTime(pbTicks)}" : "";
                         current.CachedMapPlacement = placement;
                     }

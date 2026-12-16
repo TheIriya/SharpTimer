@@ -112,8 +112,7 @@ namespace SharpTimer
                     replayState.HudMetrics.RecordFrame(
                         new(playbackSpeed.X, playbackSpeed.Y, playbackSpeed.Z),
                         ((PlayerFlags)replayFrame.Flags & PlayerFlags.FL_ONGROUND) != 0);
-                    // GetHudContent renders playback keys using replay_hud.json for
-                    // both the replaying player and spectators.
+                    // Both HUD renderers use these inputs for the player and spectators.
                 }
             }
             catch (Exception ex)

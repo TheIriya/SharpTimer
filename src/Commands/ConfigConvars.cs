@@ -799,14 +799,14 @@ namespace SharpTimer
         {
             string args = command.ArgString;
 
-            if (int.TryParse(args, out int tickrate) && tickrate >= 0 && tickrate <= 64)
+            if (int.TryParse(args, out int tickrate) && tickrate >= 1 && tickrate <= 64)
             {
                 hudTickrate = tickrate;
                 Utils.LogDebug($"SharpTimer hud updates per second: {tickrate}");
             }
             else
             {
-                Utils.LogError("Invalid HUD updates per second. Please provide a positive integer below 64.");
+                Utils.LogError("Invalid HUD updates per second. Please provide an integer from 1 to 64.");
             }
         }
 
