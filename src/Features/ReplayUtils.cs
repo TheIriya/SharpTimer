@@ -16,6 +16,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Translations;
+using CounterStrikeSharp.API.Modules.Cvars;
+using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Memory;
@@ -549,47 +551,172 @@ namespace SharpTimer
         }
 
         private readonly ReplayBotStartup _replayBotStartup = new();
+        private int _replayBotAutoRetryCount;
+        private readonly HashSet<int> _replayBotPendingUserIds = [];
+        private bool _replayBotAddPending;
         private nint _replayBotPawnHandle;
+        private bool _replayBotStartPositionApplied;
 
-        private async Task SpawnReplayBot()
+        private string GetReplayBotDisplayName() =>
+            string.IsNullOrWhiteSpace(replayBotName) ? "SERVER RECORD REPLAY" : replayBotName.Trim();
+
+        private static void SetReplayBotDisplayName(CCSPlayerController bot, string name)
+        {
+            if (!bot.IsValid || string.IsNullOrWhiteSpace(name) ||
+                string.Equals(bot.PlayerName, name, StringComparison.Ordinal))
+                return;
+
+            bot.PlayerName = name;
+            Utilities.SetStateChanged(bot, "CBasePlayerController", "m_iszPlayerName");
+        }
+
+        private void TrackReplayBot(CCSPlayerController bot)
+        {
+            replayBotSlot = bot.Slot;
+            replayBotUserId = bot.UserId ?? -1;
+        }
+
+        private CCSPlayerController? FindReplayBot()
+        {
+            var trackedBot = Utilities.GetPlayers().FirstOrDefault(player =>
+                player.IsValid && player.IsBot && !player.IsHLTV && player.Slot == replayBotSlot &&
+                (replayBotUserId < 0 || player.UserId == replayBotUserId));
+            if (trackedBot != null) return trackedBot;
+
+            string botName = GetReplayBotDisplayName();
+            return Utilities.GetPlayers().FirstOrDefault(player =>
+                player.IsValid && player.IsBot && !player.IsHLTV &&
+                string.Equals(player.PlayerName, botName, StringComparison.Ordinal));
+        }
+
+        private void PrepareReplayBot(CCSPlayerController bot, string botMode)
+        {
+            TrackReplayBot(bot);
+
+            if (!connectedPlayers.TryGetValue(bot.Slot, out var connectedBot) ||
+                !connectedBot.IsValid || connectedBot.UserId != bot.UserId ||
+                !playerTimers.ContainsKey(bot.Slot))
+            {
+                OnPlayerConnect(bot, true);
+            }
+
+            string botName = GetReplayBotDisplayName();
+            SetReplayBotDisplayName(bot, botName);
+            if (!playerTimers.TryGetValue(bot.Slot, out var timer)) return;
+
+            timer.IsTimerBlocked = true;
+            timer.IsRecordingReplay = false;
+            timer.Mode = botMode;
+            timer.changedStyle = false;
+            _replayBotPendingUserIds.Clear();
+            _replayBotAddPending = false;
+        }
+
+        private static void PrepareReplayBotWeapons(CCSPlayerController bot)
+        {
+            var pawn = bot.PlayerPawn();
+            if (pawn == null || !pawn.IsValid || pawn.WeaponServices == null)
+                return;
+
+            bot.RemoveWeapons();
+            bot.GiveNamedItem("weapon_knife");
+            bot.GiveNamedItem("weapon_usp_silencer");
+            bot.ExecuteClientCommandFromServer("slot2");
+        }
+
+        private async Task SpawnReplayBot(bool retryPendingAdd = false)
         {
             CCSPlayerController? replayBot = null;
+            HashSet<int> existingBotUserIds = [];
             bool botRequested = false;
             bool triedTTeam = false;
             int readinessAttempts = 0;
             string botMode = "";
+            string? originalBotJoinAfterPlayer = null;
+            bool botJoinAfterPlayerChanged = false;
+            bool botReady = false;
+            CancellationToken startupToken = RuntimeToken;
+
+            void AllowBotToJoinEmptyServer()
+            {
+                var convar = ConVar.Find("bot_join_after_player");
+                if (convar == null)
+                {
+                    Utils.LogDebug("Replay bot: bot_join_after_player was not found.");
+                    return;
+                }
+
+                string currentValue = convar.StringValue;
+                if (currentValue == "0" || currentValue.Equals("false", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                CaptureServerSetting("bot_join_after_player");
+                originalBotJoinAfterPlayer = currentValue;
+                botJoinAfterPlayerChanged = true;
+                convar.StringValue = "0";
+            }
+
+            void RestoreBotJoinAfterPlayer()
+            {
+                if (!botJoinAfterPlayerChanged || originalBotJoinAfterPlayer == null) return;
+
+                var convar = ConVar.Find("bot_join_after_player");
+                if (convar != null) convar.StringValue = originalBotJoinAfterPlayer;
+                botJoinAfterPlayerChanged = false;
+            }
+
             try
             {
                 bool started = await _replayBotStartup.Run(async () =>
                 {
                     if (!enableReplays || !enableSRreplayBot) return false;
                     await AwaitEnabled(NextFrameEnabledAsync(() => botMode = GetModeName(defaultMode)));
-                    string replayFailure = "";
-                    if (!await AwaitEnabled(CheckSRReplay("x", 0, 0, botMode, reason => replayFailure = reason)))
-                    {
-                        Utils.LogError($"Replay bot: no usable first-place replay for Normal/{botMode} on {currentMapName}. {replayFailure}");
-                        return false;
-                    }
 
                     await AwaitEnabled(NextFrameEnabledAsync(() =>
                     {
-                        ExecuteEnabledCommand("bot_quota_mode normal");
-                        ExecuteEnabledCommand("bot_quota 0");
-                        ExecuteEnabledCommand("bot_chatter off");
-                        ExecuteEnabledCommand("bot_controllable 0");
-                        ExecuteEnabledCommand("bot_kick");
-                        replayBotSlot = -1;
-                        _replayBotPawnHandle = 0;
-                    }));
-                    await AwaitEnabled(Task.Delay(3000, RuntimeToken));
-                    await AwaitEnabled(NextFrameEnabledAsync(() =>
-                    {
-                        ExecuteEnabledCommand("bot_quota 1");
+                        replayBot = FindReplayBot();
+                        if (replayBot == null && _replayBotAddPending)
+                        {
+                            replayBot = Utilities.GetPlayers().FirstOrDefault(player =>
+                                player.IsValid && player.IsBot && !player.IsHLTV &&
+                                !_replayBotPendingUserIds.Contains(player.UserId ?? -1));
+                            if (replayBot != null)
+                            {
+                                TrackReplayBot(replayBot);
+                                string botName = GetReplayBotDisplayName();
+                                SetReplayBotDisplayName(replayBot, botName);
+                            }
+                        }
+
+                        if (replayBot != null)
+                        {
+                            TrackReplayBot(replayBot);
+                            PrepareReplayBot(replayBot, botMode);
+                            return;
+                        }
+
+                        if (_replayBotAddPending && !retryPendingAdd)
+                        {
+                            botRequested = true;
+                            return;
+                        }
+
+                        if (retryPendingAdd)
+                        {
+                            _replayBotPendingUserIds.Clear();
+                            _replayBotAddPending = false;
+                        }
+
+                        existingBotUserIds = Utilities.GetPlayers()
+                            .Where(player => player.IsValid && player.IsBot && !player.IsHLTV)
+                            .Select(player => player.UserId ?? -1)
+                            .ToHashSet();
+                        _replayBotPendingUserIds.Clear();
+                        _replayBotPendingUserIds.UnionWith(existingBotUserIds);
+                        _replayBotAddPending = true;
+                        AllowBotToJoinEmptyServer();
                         ExecuteEnabledCommand("bot_add_ct");
-                        ExecuteEnabledCommand("bot_quota 1");
                         botRequested = true;
-                        replayBot = Utilities.GetPlayers().FirstOrDefault(b => b.IsValid && b.IsBot && !b.IsHLTV);
-                        if (replayBot != null) replayBotSlot = replayBot.Slot;
                     }));
                     return true;
                 }, async () =>
@@ -602,41 +729,74 @@ namespace SharpTimer
                     {
                         if (!enableReplays || !enableSRreplayBot)
                             throw new InvalidOperationException("Replay bot was disabled during startup.");
-                        replayBot = Utilities.GetPlayers().FirstOrDefault(b => b.IsValid && b.IsBot && !b.IsHLTV);
-                        bool hasLivePawn = replayBot != null && replayBot.PlayerPawn() is { IsValid: true } && replayBot.PawnIsAlive;
-                        bool onCt = replayBot?.TeamCT() == true;
-                        if (!triedTTeam && ReplayBotStartup.ShouldFallbackToT(replayBot != null, onCt, hasLivePawn, readinessAttempts))
+
+                        if (replayBot == null || !replayBot.IsValid || !replayBot.IsBot)
+                            replayBot = FindReplayBot();
+                        if (replayBot == null && _replayBotAddPending)
                         {
-                            ExecuteEnabledCommand("bot_quota 0");
-                            if (replayBot != null && replayBot.IsValid)
+                            replayBot = Utilities.GetPlayers().FirstOrDefault(player =>
+                                player.IsValid && player.IsBot && !player.IsHLTV &&
+                                !_replayBotPendingUserIds.Contains(player.UserId ?? -1));
+                            if (replayBot != null)
                             {
-                                ExecuteEnabledCommand($"kickid {replayBot.UserId}");
-                                replayBotSlot = -1;
+                                TrackReplayBot(replayBot);
+                                string botName = GetReplayBotDisplayName();
+                                SetReplayBotDisplayName(replayBot, botName);
                             }
+                        }
+
+                        if (replayBot == null && botRequested && !triedTTeam && readinessAttempts >= 30)
+                        {
                             triedTTeam = true;
-                            Utils.LogDebug("Replay bot: CT has no usable spawn; trying the Terrorist team.");
+                            existingBotUserIds = Utilities.GetPlayers()
+                                .Where(player => player.IsValid && player.IsBot && !player.IsHLTV)
+                                .Select(player => player.UserId ?? -1)
+                                .ToHashSet();
+                            _replayBotPendingUserIds.Clear();
+                            _replayBotPendingUserIds.UnionWith(existingBotUserIds);
+                            _replayBotAddPending = true;
+                            Utils.LogDebug("Replay bot: CT team is full or unavailable; trying bot_add_t without removing any bot.");
                             ExecuteEnabledCommand("bot_add_t");
-                            ExecuteEnabledCommand("bot_quota 1");
-                            replayBot = null;
                             return;
                         }
+
                         if (replayBot == null) return;
-                        replayBotSlot = replayBot.Slot;
+                        PrepareReplayBot(replayBot, botMode);
                         var pawn = replayBot.PlayerPawn();
                         if (pawn == null || !pawn.IsValid || !replayBot.PawnIsAlive ||
                             pawn.MovementServices == null || (!replayBot.TeamT() && !replayBot.TeamCT())) return;
 
-                        OnPlayerConnect(replayBot, true);
                         botSlot = replayBot.Slot;
                         if (!playerTimers.TryGetValue(botSlot, out botTimer) || botTimer.MovementService == null) return;
-                        botTimer.IsTimerBlocked = true;
-                        botTimer.IsRecordingReplay = false;
-                        botTimer.Mode = botMode;
-                        botTimer.changedStyle = false;
-                        ChangePlayerName(replayBot, replayBotName);
                         ready = true;
+                        botReady = true;
+                        RestoreBotJoinAfterPlayer();
                     }));
                     if (!ready) return false;
+
+                    string replayFailure = "";
+                    bool hasReplay = await AwaitEnabled(CheckSRReplay("x", 0, 0, botMode, reason => replayFailure = reason));
+                    if (!hasReplay)
+                    {
+                        if (replayFailure.StartsWith("No first-place record", StringComparison.Ordinal))
+                        {
+                            Utils.LogDebug($"Replay bot is waiting at the map start. No first-place replay exists for {currentMapName} yet.");
+                            return true;
+                        }
+
+                        if (replayFailure.StartsWith("Replay file missing or unsupported", StringComparison.Ordinal))
+                        {
+                            Utils.LogError($"Replay bot is waiting for a supported replay file on {currentMapName}. {replayFailure}");
+                            return true;
+                        }
+
+                        if (replayFailure.Length > 0)
+                        {
+                            Utils.LogError($"Replay bot: could not load Normal/{botMode} on {currentMapName}. {replayFailure}");
+                            return true;
+                        }
+
+                    }
 
                     await AwaitEnabled(ReplayHandler(replayBot!, botSlot, "1", "69", "unknown", 0, 0, false, botMode));
                     await AwaitEnabled(NextFrameEnabledAsync(() =>
@@ -648,40 +808,78 @@ namespace SharpTimer
                         Utils.LogDebug($"Replay bot started: {replayBot.PlayerName}, {replay.replayFrames.Count} frames, Normal/{botMode}.");
                     }));
                     return true;
-                }, () => AwaitEnabled(Task.Delay(250, RuntimeToken)), RuntimeToken);
+                }, () => AwaitEnabled(Task.Delay(100, RuntimeToken)), RuntimeToken);
 
-                if (!started && botRequested)
-                    Utils.LogError("Replay bot: timed out waiting for a living bot pawn and movement services.");
-                if (!started && botRequested) await RemoveFailedReplayBot(replayBot);
+                if (!started && !botReady)
+                {
+                    Utils.LogError("Replay bot: timed out after 12 seconds waiting for its controller or pawn. The bot was left in place.");
+                    ScheduleReplayBotAutoRetry();
+                }
             }
             catch (OperationCanceledException) when (!IsEnabled) { }
             catch (Exception ex)
             {
                 Utils.LogError($"Replay bot startup failed: {ex.Message}");
-                if (botRequested) await RemoveFailedReplayBot(replayBot);
+                if (!botReady)
+                    ScheduleReplayBotAutoRetry();
+            }
+            finally
+            {
+                if (botJoinAfterPlayerChanged && IsEnabled && !startupToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await NextFrameEnabledAsync(() =>
+                        {
+                            if (!startupToken.IsCancellationRequested)
+                                RestoreBotJoinAfterPlayer();
+                        });
+                    }
+                    catch (OperationCanceledException) { }
+                }
             }
         }
 
-        private Task RemoveFailedReplayBot(CCSPlayerController? bot) => NextFrameEnabledAsync(() =>
+        private void ScheduleReplayBotAutoRetry()
         {
-            ExecuteEnabledCommand("bot_quota 0");
-            bot ??= Utilities.GetPlayers().FirstOrDefault(p => p.IsValid && p.IsBot && !p.IsHLTV);
-            if (bot == null || !bot.IsValid || !bot.IsBot) return;
-            ExecuteEnabledCommand($"kickid {bot.UserId}");
-            OnPlayerDisconnect(bot, true);
-            _replayBotPawnHandle = 0;
-        });
+            if (!enableReplays || !enableSRreplayBot) return;
+
+            LogReplayBotServerState("retry scheduled");
+            int retryNumber = ++_replayBotAutoRetryCount;
+            float retryDelay = Math.Min(retryNumber * 15.0f, 60.0f);
+            Utils.LogDebug($"Replay bot: scheduling automatic retry {retryNumber} in {retryDelay:0} seconds.");
+            AddEnabledTimer(retryDelay, () =>
+            {
+                if (enableReplays && enableSRreplayBot)
+                    _ = RunEnabled(() => SpawnReplayBot(retryPendingAdd: true));
+            }, TimerFlags.STOP_ON_MAPCHANGE);
+        }
+
+        private void LogReplayBotServerState(string context)
+        {
+            string botQuota = ConVar.Find("bot_quota")?.StringValue ?? "<missing>";
+            string botQuotaMode = ConVar.Find("bot_quota_mode")?.StringValue ?? "<missing>";
+            string botJoinAfterPlayer = ConVar.Find("bot_join_after_player")?.StringValue ?? "<missing>";
+            string botAutoVacate = ConVar.Find("bot_auto_vacate")?.StringValue ?? "<missing>";
+            string teamLimit = ConVar.Find("mp_limitteams")?.StringValue ?? "<missing>";
+            Utils.LogError($"Replay bot {context}. Server settings: bot_quota={botQuota}, bot_quota_mode={botQuotaMode}, bot_join_after_player={botJoinAfterPlayer}, bot_auto_vacate={botAutoVacate}, mp_limitteams={teamLimit}.");
+        }
 
         private void ReplayBotOnTick(CCSPlayerController bot)
         {
-            if (!enableReplays || !enableSRreplayBot || !IsAllowedPlayer(bot)) return;
+            if (!IsAllowedPlayer(bot)) return;
             var pawn = bot.PlayerPawn();
             if (pawn == null || !pawn.IsValid || pawn.MovementServices == null ||
-                !playerTimers.TryGetValue(bot.Slot, out var timer) || !timer.IsReplaying ||
-                !playerReplays.TryGetValue(bot.Slot, out var replay) || replay.replayFrames.Count == 0) return;
+                !playerTimers.TryGetValue(bot.Slot, out var timer)) return;
 
-            // A new pawn after death/round restart needs new movement services.
-            // Keep playback out of human AFK, weapons, rank and movement logic.
+            if (!enableReplays || !enableSRreplayBot)
+                timer.IsReplaying = false;
+
+            bool hasReplay = timer.IsReplaying &&
+                playerReplays.TryGetValue(bot.Slot, out var replay) && replay.replayFrames.Count > 0;
+
+            // A new pawn after a round transition needs fresh movement services.
+            // The dedicated bot also stays parked here when the map has no record.
             if (_replayBotPawnHandle != pawn.Handle)
             {
                 timer.MovementService = new CCSPlayer_MovementServices(pawn.MovementServices.Handle);
@@ -689,13 +887,22 @@ namespace SharpTimer
                     specTargets.Remove(key);
                 specTargets[pawn.EntityHandle.Index] = bot;
                 bot.RemoveWeapons();
+                PrepareReplayBotWeapons(bot);
                 if (pawn.Bot != null)
                 {
                     pawn.Bot.IsStopping = true;
                     pawn.Bot.IsSleeping = true;
                     pawn.Bot.AllowActive = true;
                 }
+                _replayBotStartPositionApplied = false;
                 _replayBotPawnHandle = pawn.Handle;
+            }
+
+            if (!hasReplay && currentRespawnPos != null && !_replayBotStartPositionApplied)
+            {
+                TeleportPlayerWithViewAngles(bot, currentRespawnPos,
+                    currentRespawnAng ?? pawn.EyeAngles.ToQAngle_t(), new Vector_t(0, 0, 0));
+                _replayBotStartPositionApplied = true;
             }
 
             // Replay movement is driven by recorded teleports, so the bot needs no
@@ -709,6 +916,18 @@ namespace SharpTimer
 
             timer.IsTimerBlocked = true;
             timer.IsRecordingReplay = false;
+            if (!hasReplay)
+            {
+                timer.IsReplaying = false;
+                timer.ReplayHUDString = null;
+                foreach (var key in specTargets.Where(pair => pair.Value.Slot == bot.Slot).Select(pair => pair.Key).ToArray())
+                    specTargets.Remove(key);
+                return;
+            }
+
+            foreach (var key in specTargets.Where(pair => pair.Value.Slot == bot.Slot).Select(pair => pair.Key).ToArray())
+                specTargets.Remove(key);
+            specTargets[pawn.EntityHandle.Index] = bot;
             ReplayPlay(bot);
         }
 

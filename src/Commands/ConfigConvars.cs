@@ -656,7 +656,7 @@ namespace SharpTimer
             }
         }
 
-        [ConsoleCommand("sharptimer_replay_bot_enabled", "Whether a looping Server Record bot should be spawned in or not (requires navmesh fix). Default value: false")]
+        [ConsoleCommand("sharptimer_replay_bot_enabled", "Whether SharpTimer should manage one server-record replay bot. It waits at the map start until a replay exists. Default: false")]
         [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
         public void SharpTimerReplayBotConvar(CCSPlayerController? player, CommandInfo command)
         {

@@ -367,20 +367,31 @@ namespace SharpTimer
             CBeam beam = Utilities.CreateEntityByName<CBeam>("beam")!;
             if (beam == null)
             {
-                LogDebug($"Failed to create beam...");
+                LogDebug("Failed to create beam...");
                 return;
             }
 
             if (IsHexColorCode(beamColor))
             {
-                beam.Render = ColorTranslator.FromHtml(beamColor);
+                Color color = ColorTranslator.FromHtml(beamColor);
+                beam.Render = Color.FromArgb(255, color.R, color.G, color.B);
             }
             else
             {
-                beam.Render = Color.FromName(beamColor);
+                Color color = Color.FromName(beamColor);
+                beam.Render = Color.FromArgb(255, color.R, color.G, color.B);
             }
 
             beam.Width = 1.5f;
+            beam.RenderMode = RenderMode_t.kRenderTransAlpha;
+            beam.RenderFX = RenderFx_t.kRenderFxNone;
+            beam.Glow.GlowType = 3;
+            beam.Glow.GlowTeam = -1;
+            beam.Glow.GlowRange = 9999;
+            beam.Glow.GlowRangeMin = 0;
+            beam.Glow.GlowColorOverride = beam.Render;
+            beam.Glow.EligibleForScreenHighlight = true;
+            beam.Glow.Glowing = true;
 
             beam.Teleport(startPos, new QAngle_t(0, 0, 0), new Vector_t(0, 0, 0));
 

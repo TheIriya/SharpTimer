@@ -187,9 +187,9 @@ sharptimer_replays_enabled true
 sharptimer_replay_bot_enabled true
 ```
 
-The bot loops the current map's local server-record replay for the server's default mode and Normal style. A matching recording file is required; a leaderboard time alone is insufficient. SharpTimer first adds the bot to CT and falls back to T when CT is full or has no usable spawn. A bot created with ordinary `bot_add` does not become a replay bot.
+SharpTimer creates one dedicated bot during map setup without waiting for a human player. It waits at the map's timer start position when no local server-record replay exists, then loops the default-mode, Normal-style replay after it is recorded. New records reload on the existing bot. SharpTimer tries CT first and T when CT is full or unavailable. It does not kick bots or change the server's bot quota. The bot is equipped with a USP-S and needs a usable spawn and navmesh.
 
-Run `sharptimer_replay_bot_restart` from the server console to reload it without changing maps. Startup waits for custom/map configuration, then waits up to approximately 20 seconds for a live bot, team assignment and movement services. Repeated requests do not create duplicate bots. After respawning, the bot refreshes its movement services and resumes looping.
+Run `sharptimer_replay_bot_restart` from the server console to ensure the bot is ready or reload its replay without changing maps. Startup waits for custom/map configuration and for the bot's controller, pawn and movement services. Repeated requests reuse the dedicated bot. After respawning, it refreshes its movement services and resumes looping.
 
 If startup fails, check the `Replay bot` console messages. They distinguish missing record times, missing files and unsupported replay versions, and include the searched path. Enable `sharptimer_debug_enabled true` for loaded-frame and mode details. If `!replay` works but the bot cannot find a recording, compare the player's selected mode with the server's default mode.
 

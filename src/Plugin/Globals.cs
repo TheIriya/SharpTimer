@@ -149,6 +149,7 @@ namespace SharpTimer
         public bool onlySRReplay = false;
         public bool enableSRreplayBot = false;
         public int replayBotSlot = -1;
+        public int replayBotUserId = -1;
         public string replayBotName = "";
         public int maxReplayFrames = 19200;
         // Global API is intentionally disabled, apiKey is forced blank. Preserved for posterity.

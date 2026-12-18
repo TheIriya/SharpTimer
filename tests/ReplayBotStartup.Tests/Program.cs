@@ -8,17 +8,17 @@ void Check(bool condition, string message)
 }
 
 var startup = new ReplayBotStartup();
-Check(!ReplayBotStartup.ShouldFallbackToT(false, false, false, 3), "Allow delayed CT controller creation before fallback");
-Check(ReplayBotStartup.ShouldFallbackToT(false, false, false, 4), "Try T after repeated CT add failures");
-Check(!ReplayBotStartup.ShouldFallbackToT(true, true, true, 10), "Keep a ready CT bot when the map supports CT spawns");
-Check(!ReplayBotStartup.ShouldFallbackToT(true, true, false, 7), "Allow a CT bot time to receive its pawn");
-Check(ReplayBotStartup.ShouldFallbackToT(true, true, false, 8), "Try T when CT bot never receives a live pawn");
-Check(!ReplayBotStartup.ShouldFallbackToT(true, false, false, 20), "Do not replace a T bot that is still waiting for its pawn");
 int attempts = 0, delays = 0, prepared = 0;
 bool result = await startup.Run(() => { prepared++; return Task.FromResult(true); },
     () => Task.FromResult(++attempts == 4), () => { delays++; return Task.CompletedTask; }, CancellationToken.None);
 Check(result && prepared == 1 && attempts == 4 && delays == 3,
     "Slow pawn creation retries readiness without spawning extra bots");
+
+attempts = 0;
+result = await startup.Run(() => Task.FromResult(true),
+    () => Task.FromResult(++attempts == 60), () => Task.CompletedTask, CancellationToken.None);
+Check(result && attempts == 60,
+    "Map startup can finish after the previous four-second readiness window");
 
 attempts = delays = 0;
 result = await startup.Run(() => Task.FromResult(true), () => { attempts++; return Task.FromResult(false); },
@@ -28,7 +28,12 @@ Check(!result && attempts == 5 && delays == 4, "A missing or dead bot times out 
 attempts = 0;
 result = await startup.Run(() => Task.FromResult(false), () => { attempts++; return Task.FromResult(true); },
     () => throw new Exception("Unexpected delay"), CancellationToken.None);
-Check(!result && attempts == 0, "Missing replay data prevents bot creation and readiness polling");
+Check(!result && attempts == 0, "A disabled or invalid setup stops readiness polling");
+
+bool botPrepared = false;
+result = await startup.Run(() => { botPrepared = true; return Task.FromResult(true); },
+    () => Task.FromResult(true), () => Task.CompletedTask, CancellationToken.None);
+Check(result && botPrepared, "The dedicated bot can finish startup and idle while the map has no replay");
 
 var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -36,11 +41,12 @@ Task<bool> active = startup.Run(async () => { entered.SetResult(); await release
     () => Task.FromResult(true), () => Task.CompletedTask, CancellationToken.None);
 await entered.Task;
 bool duplicatePrepared = false;
-result = await startup.Run(() => { duplicatePrepared = true; return Task.FromResult(true); },
+Task<bool> overlapping = startup.Run(() => { duplicatePrepared = true; return Task.FromResult(true); },
     () => Task.FromResult(true), () => Task.CompletedTask, CancellationToken.None);
-Check(!result && !duplicatePrepared, "Overlapping map, record and console requests cannot kick or replace a starting bot");
+Check(!await overlapping && !duplicatePrepared,
+    "An overlapping retry cannot queue another bot add while startup is active");
 release.SetResult();
-Check(await active, "The original startup can finish after a duplicate request");
+Check(await active && !duplicatePrepared, "The active startup completes without a queued duplicate");
 
 using var cancellation = new CancellationTokenSource();
 attempts = 0;

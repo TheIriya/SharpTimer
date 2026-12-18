@@ -450,6 +450,10 @@ public partial class SharpTimer : BasePlugin
         if (player == null || !player.Valid())
             return HookResult.Continue;
 
+        if (player.IsBot && _replayBotAddPending &&
+            !_replayBotPendingUserIds.Contains(player.UserId ?? -1))
+            TrackReplayBot(player);
+
         OnPlayerConnect(player);
 
         return HookResult.Continue;
@@ -482,10 +486,6 @@ public partial class SharpTimer : BasePlugin
     private HookResult EventRoundStart(EventRoundStart @event, GameEventInfo @eventInfo)
     {
         if (!IsEnabled) return HookResult.Continue;
-        //fck this shit game, entities doesnt seem to spawn so logs get confusing af
-        if (Utils.PlayersCount() <= 0)
-            return HookResult.Continue;
-
         ClearMapData();
         LoadMapData(Server.MapName);
         return HookResult.Continue;

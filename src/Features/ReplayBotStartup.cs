@@ -6,11 +6,8 @@ internal sealed class ReplayBotStartup
 {
     private readonly SemaphoreSlim _startup = new(1, 1);
 
-    public static bool ShouldFallbackToT(bool botFound, bool botOnCt, bool hasLivePawn, int attempts) =>
-        !botFound ? attempts >= 4 : botOnCt && !hasLivePawn && attempts >= 8;
-
     public async Task<bool> Run(Func<Task<bool>> prepare, Func<Task<bool>> tryStart,
-        Func<Task> waitForNextAttempt, CancellationToken token, int maxAttempts = 80)
+        Func<Task> waitForNextAttempt, CancellationToken token, int maxAttempts = 120)
     {
         if (!await _startup.WaitAsync(0, token)) return false;
         try

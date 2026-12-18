@@ -169,7 +169,21 @@ namespace SharpTimer
                 }
 
                 if (replayBotSlot == slot)
+                {
+                    LogReplayBotServerState($"disconnected from slot {slot}");
                     replayBotSlot = -1;
+                    replayBotUserId = -1;
+                    _replayBotPendingUserIds.Clear();
+                    _replayBotAddPending = false;
+                    _replayBotPawnHandle = 0;
+                    _replayBotStartPositionApplied = false;
+
+                    if (IsEnabled && _mapRuntimeStarted && enableReplays && enableSRreplayBot)
+                    {
+                        Utils.LogDebug("Replay bot disconnected. Scheduling a replacement attempt.");
+                        ScheduleReplayBotAutoRetry();
+                    }
+                }
 
                 if (wasTracked)
                 {
@@ -195,6 +209,12 @@ namespace SharpTimer
             specTargets.Clear();
             playerCache.PlayerID.Clear();
             replayBotSlot = -1;
+            replayBotUserId = -1;
+            _replayBotPendingUserIds.Clear();
+            _replayBotAddPending = false;
+            _replayBotAutoRetryCount = 0;
+            _replayBotPawnHandle = 0;
+            _replayBotStartPositionApplied = false;
 
             Utils.LogDebug("OnMapEnd: cleared per-player state.");
         }

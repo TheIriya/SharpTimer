@@ -119,9 +119,13 @@ public partial class SharpTimer
             Server.ExecuteCommand("tv_stoprecord");
             _recordingDemo = false;
         }
-        var bot = Utilities.GetPlayers().FirstOrDefault(p => p.IsValid && p.IsBot && p.Slot == replayBotSlot);
-        if (bot != null)
-            Server.ExecuteCommand($"kickid {bot.UserId}");
+        var bot = FindReplayBot();
+        if (bot?.PlayerPawn() is { IsValid: true } pawn && pawn.Bot != null)
+        {
+            pawn.Bot.IsStopping = true;
+            pawn.Bot.IsSleeping = true;
+            pawn.Bot.AllowActive = true;
+        }
 
         foreach (var (name, value) in _serverSettings)
         {

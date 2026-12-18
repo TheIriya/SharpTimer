@@ -17,6 +17,6 @@ public partial class SharpTimer
             return;
         }
         command.ReplyToCommand("Reloading the first-place replay bot. Check the server console for startup results.");
-        _ = RunEnabled(SpawnReplayBot);
+        _ = RunEnabled(() => SpawnReplayBot(retryPendingAdd: true));
     }
 }

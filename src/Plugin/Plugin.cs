@@ -15,6 +15,10 @@ public partial class SharpTimer
     {
         if (!IsEnabled || _mapRuntimeStarted) return;
         _mapRuntimeStarted = true;
+        _replayBotAutoRetryCount = 0;
+        _replayBotPendingUserIds.Clear();
+        _replayBotAddPending = false;
+        currentMapName = mapName;
         UpdateDamageHook();
         foreach (string name in new[] { "sv_accelerate", "sv_airaccelerate", "sv_air_max_wishspeed", "sv_friction" })
             CaptureServerSetting(name);
@@ -42,6 +46,12 @@ public partial class SharpTimer
                         else
                             Utils.LogError("MapExec Error: file name returned null");
                     }
+
+                    AddEnabledTimer(0.5f, () =>
+                    {
+                        if (enableReplays && enableSRreplayBot)
+                            _ = RunEnabled(() => SpawnReplayBot());
+                    }, TimerFlags.STOP_ON_MAPCHANGE);
                 }, TimerFlags.STOP_ON_MAPCHANGE);
 
                 if (removeCrouchFatigueEnabled == true) ExecuteEnabledCommand("sv_timebetweenducks 0");
@@ -297,13 +307,6 @@ public partial class SharpTimer
                         Utils.LogError("MapExec Error: file name returned null");
                 }
 
-                // Mode and replay settings in custom/map execs must apply before
-                // resolving the record and its replay directory.
-                NextFrameEnabled(() =>
-                {
-                    if (Utils.PlayersCount() > 0 && enableReplays && enableSRreplayBot && replayBotSlot == -1)
-                        _ = RunEnabled(SpawnReplayBot);
-                });
             }, TimerFlags.STOP_ON_MAPCHANGE);
             
             if (adServerRecordEnabled) ADtimerServerRecord();
