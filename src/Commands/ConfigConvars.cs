@@ -626,8 +626,12 @@ namespace SharpTimer
         {
             string args = command.ArgString;
 
+            bool wasEnabled = enableReplays;
             enableReplays = bool.TryParse(args, out bool enableReplaysValue) ? enableReplaysValue : args != "0" && enableReplays;
+            if (wasEnabled != enableReplays) AdvanceReplayBotGeneration();
             UpdateDamageHook();
+            if (!wasEnabled && enableReplays && enableSRreplayBot && IsEnabled && _mapRuntimeStarted)
+                _ = RunEnabled(() => SpawnReplayBot());
         }
         
         [ConsoleCommand("sharptimer_replay_only_sr", "Only saves SR replay if true. Default value: false")]
@@ -656,14 +660,52 @@ namespace SharpTimer
             }
         }
 
-        [ConsoleCommand("sharptimer_replay_bot_enabled", "Whether SharpTimer should manage one server-record replay bot. It waits at the map start until a replay exists. Default: false")]
+        [ConsoleCommand("sharptimer_replay_bot_enabled", "Enable or disable the server-record replay bot immediately. 0 removes it, 1 starts it when SharpTimer and replays are active. Default: false")]
         [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
         public void SharpTimerReplayBotConvar(CCSPlayerController? player, CommandInfo command)
         {
-            string args = command.ArgString;
+            string args = command.ArgString.Trim();
+            if (args.Length == 0)
+            {
+                command.ReplyToCommand($"sharptimer_replay_bot_enabled = {(enableSRreplayBot ? 1 : 0)}");
+                return;
+            }
 
-            enableSRreplayBot = bool.TryParse(args, out bool enableSRreplayBotValue) ? enableSRreplayBotValue : args != "0" && enableSRreplayBot;
+            bool enabled;
+            if (args == "1") enabled = true;
+            else if (args == "0") enabled = false;
+            else if (!bool.TryParse(args, out enabled))
+            {
+                command.ReplyToCommand("Usage: sharptimer_replay_bot_enabled <0|1|false|true>");
+                return;
+            }
+
+            if (enableSRreplayBot == enabled && enabled)
+            {
+                command.ReplyToCommand($"sharptimer_replay_bot_enabled = {(enableSRreplayBot ? 1 : 0)}");
+                return;
+            }
+
+            enableSRreplayBot = enabled;
+            AdvanceReplayBotGeneration();
             UpdateDamageHook();
+
+            if (!enabled)
+            {
+                DisableReplayBotAndKick();
+                command.ReplyToCommand("Replay bot disabled. Removal of the managed bot was requested.");
+                return;
+            }
+
+            if (IsEnabled && _mapRuntimeStarted && enableReplays)
+            {
+                _ = RunEnabled(() => SpawnReplayBot());
+                command.ReplyToCommand("Replay bot enabled. Starting it on the current map.");
+            }
+            else
+            {
+                command.ReplyToCommand("Replay bot enabled. It will start when SharpTimer and replays are active.");
+            }
         }
 
         [ConsoleCommand("sharptimer_replay_bot_name", "What the name of the Replay Record bot should be. Default value: SERVER RECORD REPLAY")]
@@ -808,6 +850,29 @@ namespace SharpTimer
             {
                 Utils.LogError("Invalid HUD updates per second. Please provide an integer from 1 to 64.");
             }
+        }
+
+        [ConsoleCommand("sharptimer_hud", "HUD mode: 0 off, 1 normal, 2 hide the upper-left panel. Works while SharpTimer is disabled. Default: 1")]
+        [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
+        public void SharpTimerHudModeConvar(CCSPlayerController? player, CommandInfo command)
+        {
+            if (player != null) return;
+
+            string args = command.ArgString.Trim();
+            if (args.Length == 0)
+            {
+                command.ReplyToCommand($"sharptimer_hud = {hudMode}");
+                return;
+            }
+
+            if (!int.TryParse(args, out int mode) || mode is < 0 or > 2)
+            {
+                command.ReplyToCommand("Usage: sharptimer_hud <0|1|2>");
+                return;
+            }
+
+            SetHudMode(mode);
+            command.ReplyToCommand($"SharpTimer HUD mode set to {hudMode}");
         }
 
         [ConsoleCommand("sharptimer_enable_timer_hud", "If Timer Hud should be globally enabled or not. Default value: true")]

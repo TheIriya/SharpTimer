@@ -445,14 +445,29 @@ public partial class SharpTimer : BasePlugin
 
     private HookResult EventPlayerConnectFull(EventPlayerConnectFull @event, GameEventInfo @eventInfo)
     {
-        if (!IsEnabled) return HookResult.Continue;
         var player = @event.Userid;
         if (player == null || !player.Valid())
             return HookResult.Continue;
 
         if (player.IsBot && _replayBotAddPending &&
             !_replayBotPendingUserIds.Contains(player.UserId ?? -1))
+        {
             TrackReplayBot(player);
+            _replayBotAddPending = false;
+            _replayBotPendingUserIds.Clear();
+
+            if (!IsEnabled || !_mapRuntimeStarted || !enableReplays || !enableSRreplayBot)
+            {
+                KickReplayBot(player);
+                return HookResult.Continue;
+            }
+        }
+
+        if (!IsEnabled)
+        {
+            if (hudMode != 0) InitializeHudOnlyPlayer(player);
+            return HookResult.Continue;
+        }
 
         OnPlayerConnect(player);
 

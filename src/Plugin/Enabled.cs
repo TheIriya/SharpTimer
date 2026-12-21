@@ -59,7 +59,8 @@ public partial class SharpTimer
 
         if (!enabled)
         {
-            StopRuntime();
+            ClearHudForAllPlayers();
+            StopRuntime(preserveHudState: true);
             return;
         }
 
@@ -79,16 +80,19 @@ public partial class SharpTimer
             LoadMapData(Server.MapName);
             foreach (var player in Utilities.GetPlayers().Where(p => p.IsValid && !p.IsBot && !p.IsHLTV))
             {
-                if (!connectedPlayers.ContainsKey(player.Slot)) OnPlayerConnect(player);
+                OnPlayerConnect(player);
                 if (playerTimers.ContainsKey(player.Slot)) SetPlayerMode(player, defaultMode);
             }
         });
     }
 
-    private void StopRuntime()
+    private void StopRuntime(bool preserveHudState = false)
     {
+        AdvanceReplayBotGeneration();
+        ResetHudOnlyRecordRefresh();
         ResetPanorama();
-        _hudServerRecordCache.Clear();
+        ResetHudWatchers();
+        if (!preserveHudState) _hudServerRecordCache.Clear();
         _hudServerRecordPending.Clear();
         _hudServerRecordGenerations.Clear();
         if (_damageHookRegistered)
@@ -133,8 +137,46 @@ public partial class SharpTimer
             if (convar != null) convar.StringValue = value;
         }
         _serverSettings.Clear();
-        ClearPlayerState();
-        ClearMapData();
+        if (preserveHudState)
+        {
+            var hudPlayers = connectedPlayers
+                .Where(entry => entry.Value.IsValid && !entry.Value.IsBot && !entry.Value.IsHLTV &&
+                    playerTimers.ContainsKey(entry.Key))
+                .Select(entry =>
+                {
+                    var timer = playerTimers[entry.Key];
+                    return (Slot: entry.Key, Player: entry.Value, Timer: new PlayerTimerInfo
+                    {
+                        Mode = timer.Mode,
+                        currentStyle = timer.currentStyle,
+                        HideTimerHud = timer.HideTimerHud,
+                        HideKeys = timer.HideKeys,
+                        CachedPB = timer.CachedPB,
+                        CachedPBTicks = timer.CachedPBTicks,
+                        CachedMapPlacement = timer.CachedMapPlacement,
+                        CachedBonusInfo = new Dictionary<int, PlayerBonusPlacementInfo>(timer.CachedBonusInfo)
+                    });
+                })
+                .ToArray();
+
+            connectedPlayers.Clear();
+            playerTimers.Clear();
+            playerCheckpoints.Clear();
+            playerReplays.Clear();
+            connectedAFKPlayers.Clear();
+            specTargets.Clear();
+            playerCache.PlayerID.Clear();
+            foreach (var entry in hudPlayers)
+            {
+                connectedPlayers[entry.Slot] = entry.Player;
+                playerTimers[entry.Slot] = entry.Timer;
+            }
+        }
+        else
+        {
+            ClearPlayerState();
+            ClearMapData();
+        }
         _mapRuntimeStarted = false;
         sqlCheck = false;
         isADServerRecordTimerRunning = false;

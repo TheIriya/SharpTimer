@@ -13,12 +13,13 @@ public partial class SharpTimer
 {
     private void OnMapStartHandler(string mapName)
     {
+        currentMapName = mapName;
         if (!IsEnabled || _mapRuntimeStarted) return;
         _mapRuntimeStarted = true;
+        AdvanceReplayBotGeneration();
         _replayBotAutoRetryCount = 0;
         _replayBotPendingUserIds.Clear();
         _replayBotAddPending = false;
-        currentMapName = mapName;
         UpdateDamageHook();
         foreach (string name in new[] { "sv_accelerate", "sv_airaccelerate", "sv_air_max_wishspeed", "sv_friction" })
             CaptureServerSetting(name);

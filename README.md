@@ -83,6 +83,8 @@ Build and deploy SharpTimer as usual. Package the two resources under `Build/pan
 
 Run `sharptimer_panorama_hud 1` in the server console or add it to `cfg/SharpTimer/config.cfg`. The plugin cannot detect missing client resources. Use `sharptimer_panorama_hud 0` to return to the default center HTML HUD. The appearance JSON files below apply to that renderer.
 
+Set `sharptimer_hud` independently from `sharptimer_enabled`. Use `0` to hide the HUD, `1` for the normal HUD, or `2` to hide the entire upper-left panel, including PB, SR, rank and replay progress. Mode `2` keeps the clock, speed, takeoff speed, sync percentage, movement keys and spectator list when available. The default is `1`. The HUD stays available while the SharpTimer master switch is off. Timer and gameplay features remain stopped in that state.
+
 ### Center HTML HUD colors and layout
 
 The repository ships [`example.hud.json`](cfg/SharpTimer/example.hud.json) and [`example.replay_hud.json`](cfg/SharpTimer/example.replay_hud.json). On first load, these become `hud.json` and `replay_hud.json`. Edit the generated files on your server. To prepare them manually, copy each example and remove the `example.` prefix.
@@ -151,7 +153,7 @@ sharptimer_enabled 1
 
 The default is `1`; `false` and `true` are also accepted. Run the command without an argument to inspect the current state. Players cannot change this setting. Set it in `config.cfg` to choose the startup state. Runtime changes persist across rounds and maps until changed again or the plugin is reloaded.
 
-Disabling cancels timers and pending callbacks, stops gameplay hooks, commands, HUDs, replays, advertisements and API actions, and restores saved player/server settings. Enabling initializes the current map and connected players with fresh timers. Completed records are retained. Configuration commands remain available while disabled.
+Disabling cancels timers and pending callbacks, stops gameplay hooks, commands, replays, advertisements and API actions, and restores saved player/server settings. The independent HUD mode continues to display according to `sharptimer_hud`. Enabling initializes the current map and connected players with fresh timers. Completed records are retained. Configuration commands remain available while disabled.
 
 ### Player safe mode
 
@@ -187,7 +189,16 @@ sharptimer_replays_enabled true
 sharptimer_replay_bot_enabled true
 ```
 
-SharpTimer creates one dedicated bot during map setup without waiting for a human player. It waits at the map's timer start position when no local server-record replay exists, then loops the default-mode, Normal-style replay after it is recorded. New records reload on the existing bot. SharpTimer tries CT first and T when CT is full or unavailable. It does not kick bots or change the server's bot quota. The bot is equipped with a USP-S and needs a usable spawn and navmesh.
+SharpTimer creates one dedicated bot during map setup without waiting for a human player. It waits at the map's timer start position when no local server-record replay exists, then loops the default-mode, Normal-style replay after it is recorded. New records reload on the existing bot. SharpTimer tries CT first and T when CT is full or unavailable. It does not use the broad `bot_kick` command or change the server's bot quota. The bot is equipped with a USP-S and needs a usable spawn and navmesh.
+
+The bot setting can be changed while the server is running:
+
+```cfg
+sharptimer_replay_bot_enabled 0 // Stop and remove the managed replay bot
+sharptimer_replay_bot_enabled 1 // Start the replay bot on the current map
+```
+
+Setting it to `1` starts the bot when SharpTimer and replay recording are active. If either feature is off, the bot starts when both are enabled. A bot whose `bot_add` request is still joining after the setting is turned off is removed when it connects.
 
 Run `sharptimer_replay_bot_restart` from the server console to ensure the bot is ready or reload its replay without changing maps. Startup waits for custom/map configuration and for the bot's controller, pawn and movement services. Repeated requests reuse the dedicated bot. After respawning, it refreshes its movement services and resumes looping.
 

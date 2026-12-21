@@ -51,10 +51,40 @@ public partial class SharpTimer
         var old = _panorama;
         _panorama = null;
         _lastHud.Clear();
-        _watchers.Clear();
-        _nextWatchUpdate = _retryPanoramaAt = 0;
+        _retryPanoramaAt = 0;
         try { if (old is { IsValid: true }) old.Remove(); }
         catch (Exception ex) { Utils.LogError($"Panorama cleanup: {ex.Message}"); }
+    }
+
+    private void ResetHudWatchers()
+    {
+        _watchers.Clear();
+        _nextWatchUpdate = 0;
+    }
+
+    private void RefreshHudWatchers(int tick)
+    {
+        if (tick < _nextWatchUpdate) return;
+        _nextWatchUpdate = tick + 16;
+        _watchers.Clear();
+
+        foreach (var spectator in connectedPlayers.Values)
+        {
+            if (!spectator.IsValid || spectator.IsBot || spectator.IsHLTV ||
+                (spectator.PawnIsAlive && spectator.Team != CsTeam.Spectator) ||
+                spectator.Pawn?.Value is not { IsValid: true } observerPawn) continue;
+
+            var targetIndex = observerPawn.ObserverServices?.ObserverTarget.Index;
+            if (targetIndex == null || !specTargets.TryGetValue(targetIndex.Value, out var target) ||
+                !target.IsValid || target.Slot == spectator.Slot || !target.PawnIsAlive ||
+                target.PlayerPawn?.Value is not { IsValid: true } targetPawn ||
+                targetPawn.EntityHandle.Index != targetIndex.Value) continue;
+
+            string name = PanoramaFrame.FormatName(spectator.PlayerName);
+            string previous = _watchers.GetValueOrDefault(target.Slot, "");
+            if (previous.Count(c => c == '\n') < 5)
+                _watchers[target.Slot] = previous.Length == 0 ? name : $"{previous}\n{name}";
+        }
     }
 
     private void PreparePanorama(int tick)
@@ -73,20 +103,6 @@ public partial class SharpTimer
                 // SharpTimer explicitly routes the target's HUD to the spectator's slot.
                 kv.SetBool("observable", false);
                 _panorama.DispatchSpawn(kv);
-            }
-            if (tick < _nextWatchUpdate) return;
-            _nextWatchUpdate = tick + 16;
-            _watchers.Clear();
-            foreach (var spectator in connectedPlayers.Values)
-            {
-                if (!spectator.IsValid || spectator.IsBot || spectator.IsHLTV || spectator.PawnIsAlive) continue;
-                var targetIndex = spectator.Pawn?.Value?.ObserverServices?.ObserverTarget.Index;
-                if (targetIndex == null || !specTargets.TryGetValue(targetIndex.Value, out var target) ||
-                    !target.IsValid || target.Slot == spectator.Slot) continue;
-                string name = PanoramaFrame.FormatName(spectator.PlayerName);
-                string previous = _watchers.GetValueOrDefault(target.Slot, "");
-                if (previous.Count(c => c == '\n') < 5)
-                    _watchers[target.Slot] = previous.Length == 0 ? name : $"{previous}\n{name}";
             }
         }
         catch (Exception ex) { PanoramaFailed(ex); }
@@ -116,6 +132,13 @@ public partial class SharpTimer
             PanoramaFailed(ex);
             return false;
         }
+    }
+
+    private void HideHud(CCSPlayerController viewer)
+    {
+        HidePanorama(viewer);
+        if (viewer.IsValid && !viewer.IsBot && !viewer.IsHLTV)
+            viewer.PrintToCenterHtml(" ");
     }
 
     private void HidePanorama(CCSPlayerController viewer)

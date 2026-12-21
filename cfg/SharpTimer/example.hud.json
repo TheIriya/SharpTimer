@@ -125,6 +125,7 @@
   "Layout": [
     "{timer}",
     "{speed} {preSpeed}",
+    "{sync}",
     "{placement} {recordPlacement} {stage}",
     "{info} {style} {mode} {bonus}",
     "{serverRecord}",

@@ -14,7 +14,7 @@ internal readonly record struct PanoramaFrame(
     bool ShowHud, bool ShowKeys, bool ShowSpeed, bool ShowSync, bool IsReplay,
     string Mode, string ServerRecord, string Best, string Rank, string Speed,
     string PreSpeed, string Sync, string Time, string Viewers, HudKeys Keys,
-    int BestTicks, int RecordTicks, string ReplayPercent = "")
+    int BestTicks, int RecordTicks, string ReplayPercent = "", bool HideBoard = false)
 {
     // Dynamically spawned layouts need the compiled name. VMAP resolves .vxml at build time.
     public const string Layout = "panorama/layout/custom_game/sharptimer_hud.vxml_c";
@@ -50,9 +50,9 @@ internal readonly record struct PanoramaFrame(
     {
         bool first = !previous.HasValue;
         var old = previous.GetValueOrDefault();
-        if (ShowHud)
+        if (BoardVisible)
         {
-            bool draw = first || !old.ShowHud;
+            bool draw = first || !old.BoardVisible;
             if (draw || Mode != old.Mode) sink.Text("STMode", "mode", Mode);
             if (draw || ServerRecord != old.ServerRecord) sink.Text("STRecord", "sr", ServerRecord);
             if (draw || IsReplay != old.IsReplay)
@@ -61,10 +61,14 @@ internal readonly record struct PanoramaFrame(
                 sink.Text("STBestLabel", "bestlabel", IsReplay ? "回放" : "PB");
                 sink.Text("STRankLabel", "ranklabel", IsReplay ? "进度" : "排名");
             }
+            if (draw || Rank != old.Rank) sink.Text("STRank", "rank", Rank);
             if (draw || Best != old.Best) sink.Text("STBest", "pb", Best);
             if (draw || GapTicks != old.GapTicks) sink.Text("STBestGap", "pbgap", FormatGap(GapTicks));
             if (draw || ReplayPercent != old.ReplayPercent) sink.Text("STPercent", "percent", ReplayPercent);
-            if (draw || Rank != old.Rank) sink.Text("STRank", "rank", Rank);
+        }
+        if (ShowHud)
+        {
+            bool draw = first || !old.ShowHud;
             if (draw || Speed != old.Speed) sink.Text("STSpeed", "speed", Speed);
             if (draw || PreSpeed != old.PreSpeed) sink.Text("STPre", "pre", PreSpeed);
             if (draw || Sync != old.Sync) sink.Text("STSync", "sync", Sync);
@@ -72,13 +76,13 @@ internal readonly record struct PanoramaFrame(
             if (draw || Viewers != old.Viewers) sink.Text("STViewers", "viewers", Viewers);
         }
 
-        if (first || ShowHud != old.ShowHud) sink.Class("STBoard", "STOn", ShowHud);
+        if (first || BoardVisible != old.BoardVisible) sink.Class("STBoard", "STOn", BoardVisible);
         if (first || GapVisible != old.GapVisible) sink.Class("STBestGap", "STOn", GapVisible);
         if (first || ShowKeys != old.ShowKeys) sink.Class("STKeys", "STOn", ShowKeys);
-        if (first || (ShowHud && ShowSpeed) != (old.ShowHud && old.ShowSpeed))
+        if (first || SpeedVisible != old.SpeedVisible)
         {
-            sink.Class("STSpeed", "STOn", ShowHud && ShowSpeed);
-            sink.Class("STPre", "STOn", ShowHud && ShowSpeed);
+            sink.Class("STSpeed", "STOn", SpeedVisible);
+            sink.Class("STPre", "STOn", SpeedVisible);
         }
         if (first || SyncVisible != old.SyncVisible) sink.Class("STSync", "STOn", SyncVisible);
         if (first || ClockVisible != old.ClockVisible) sink.Class("STClock", "STOn", ClockVisible);
@@ -94,7 +98,9 @@ internal readonly record struct PanoramaFrame(
         if ((changed & HudKeys.Duck) != 0) sink.Class("STKeyC", "STDown", (Keys & HudKeys.Duck) != 0);
     }
 
-    private bool GapVisible => ShowHud && GapTicks > 0;
+    private bool BoardVisible => ShowHud && !HideBoard;
+    private bool GapVisible => BoardVisible && GapTicks > 0;
+    private bool SpeedVisible => ShowHud && ShowSpeed;
     private bool SyncVisible => ShowHud && ShowSync && !IsReplay;
     private bool ClockVisible => ShowHud && !string.IsNullOrEmpty(Time);
     private bool WatchVisible => ShowHud && !string.IsNullOrEmpty(Viewers);

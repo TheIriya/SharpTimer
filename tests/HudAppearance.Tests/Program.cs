@@ -112,6 +112,20 @@ try
         Check(rejected, $"Invalid configuration rejected: {invalid}");
     }
 
+    var watcherElements = new Dictionary<string, string>(elements)
+    {
+        ["viewers"] = HudAppearance.FormatWatchers("<Alex>\nSam", "Spectators")
+    };
+    const string watcherText = "Spectators: &lt;Alex&gt;, Sam";
+    Check(config.Render(watcherElements).Contains(watcherText, StringComparison.Ordinal),
+        "Older HTML layouts append the escaped spectator list");
+    File.WriteAllText(tempFile, "{\"Layout\":[\"{viewers}\",\"{speed}\"]}");
+    var customViewers = HudAppearance.Load(tempFile);
+    string viewContent = customViewers.Render(watcherElements, includeMovementReadouts: true);
+    Check(viewContent.StartsWith(watcherText, StringComparison.Ordinal) &&
+          viewContent.IndexOf(watcherText, StringComparison.Ordinal) == viewContent.LastIndexOf(watcherText, StringComparison.Ordinal),
+        "Custom HTML layouts can position the spectator list without duplication");
+
     File.WriteAllText(tempFile, "{\"Layout\":[]}");
     var emptyLayout = HudAppearance.Load(tempFile);
     Check(emptyLayout.Render(elements) == "", "Empty layout intentionally hides all items");

@@ -28,7 +28,7 @@ namespace SharpTimer
     public partial class SharpTimer
     {
         public override string ModuleName => "SharpTimer";
-        public override string ModuleVersion => $"0.4.30";
+        public override string ModuleVersion => $"0.4.31";
         public override string ModuleAuthor => "ST Community";
 
         public static SharpTimer Instance = new();
@@ -212,6 +212,7 @@ namespace SharpTimer
 
         public bool keysOverlayEnabled = true;
         public bool hudOverlayEnabled = true;
+        public int hudMode = 1;
         public int hudTickrate = 64;
         public bool VelocityHudEnabled = true;
         public bool StrafeHudEnabled = true;

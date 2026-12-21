@@ -7,9 +7,12 @@ internal sealed class ReplayBotStartup
     private readonly SemaphoreSlim _startup = new(1, 1);
 
     public async Task<bool> Run(Func<Task<bool>> prepare, Func<Task<bool>> tryStart,
-        Func<Task> waitForNextAttempt, CancellationToken token, int maxAttempts = 120)
+        Func<Task> waitForNextAttempt, CancellationToken token, int maxAttempts = 120, bool waitIfBusy = false)
     {
-        if (!await _startup.WaitAsync(0, token)) return false;
+        if (waitIfBusy)
+            await _startup.WaitAsync(token);
+        else if (!await _startup.WaitAsync(0, token))
+            return false;
         try
         {
             token.ThrowIfCancellationRequested();

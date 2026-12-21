@@ -27,14 +27,23 @@ namespace SharpTimer
     {
         public void PlayerOnTick()
         {
-            if (!IsEnabled) return;
             try
             {
                 int currentTick = Server.TickCount;
 
+                if (!IsEnabled)
+                {
+                    if (hudMode != 0) HudOnlyOnTick(currentTick);
+                    return;
+                }
+
                 UpdateGameRestartFlag();
                 bool updateHud = currentTick % (64 / hudTickrate) == 0;
-                if (updateHud && _usePanorama) PreparePanorama(currentTick);
+                if (updateHud && hudMode != 0)
+                {
+                    if (_usePanorama) PreparePanorama(currentTick);
+                    RefreshHudWatchers(currentTick);
+                }
 
                 foreach (CCSPlayerController player in connectedPlayers.Values)
                 {
@@ -296,15 +305,7 @@ namespace SharpTimer
                                 playerTimer.MovementService.DuckSpeed = 7.0f;
                         }
 
-                        // update pre speed for hud
-                        if (((PlayerFlags)playerPawn.Flags & PlayerFlags.FL_ONGROUND) != PlayerFlags.FL_ONGROUND)
-                        {
-                            playerTimer.TicksInAir++;
-
-                            if (playerTimer.TicksInAir == 1)
-                                playerTimer.PreSpeed = $"{playerSpeed.X} {playerSpeed.Y} {playerSpeed.Z}";
-                        }
-                        else playerTimer.TicksInAir = 0;
+                        UpdateHudTakeoffSpeed(playerTimer, playerPawn.Flags, playerSpeed);
 
                         // replays
                         if (enableReplays)
@@ -342,6 +343,12 @@ namespace SharpTimer
 
         private void RenderHud(PlayerTimerInfo playerTimer, CCSPlayerController player, CCSPlayerController viewer)
         {
+            if (hudMode == 0)
+            {
+                return;
+            }
+
+            bool showBoard = hudMode == 1;
             var appearance = playerTimer.IsReplaying ? _replayHud : _timerHud;
             PlayerReplays? replay = null;
             if (playerTimer.IsReplaying && !playerReplays.TryGetValue(player.Slot, out replay))
@@ -359,6 +366,7 @@ namespace SharpTimer
             var preferences = playerTimers[viewer.Slot];
             bool keyEnabled = keysOverlayEnabled && !preferences.HideKeys;
             bool hudEnabled = hudOverlayEnabled && !preferences.HideTimerHud;
+            string watchers = _watchers.GetValueOrDefault(player.Slot, "");
             Vector3 velocity = new(playerSpeed.X, playerSpeed.Y, playerSpeed.Z);
             if (playerTimer.IsReplaying && replayHudMetrics?.LastSpeed is { } recordedSpeed)
                 velocity = recordedSpeed;
@@ -376,8 +384,10 @@ namespace SharpTimer
                 ? playerTimer.BonusStage
                 : playerTimer.CurrentZoneInfo.InBonusStartZone ? playerTimer.CurrentZoneInfo.CurrentBonusNumber : 0);
             int recordStyle = replay?.Style ?? playerTimer.currentStyle;
-            var serverRecordData = GetHudServerRecord(serverRecordBonus, recordStyle, playerTimer.Mode);
-            var progress = replay != null
+            var serverRecordData = showBoard
+                ? GetHudServerRecord(serverRecordBonus, recordStyle, playerTimer.Mode)
+                : (Holder: "", Time: "", TotalPlayers: 0, Ticks: 0);
+            var progress = showBoard && replay != null
                 ? HudAppearance.FormatReplayProgress(replay.CurrentPlaybackFrame, replay.replayFrames.Count)
                 : (Percent: "", Frames: "");
             if (_usePanorama && _panorama != null)
@@ -397,8 +407,8 @@ namespace SharpTimer
                     replay != null ? playerTimer.ReplayHUDString ?? "—" : string.IsNullOrEmpty(best) ? "—" : best,
                     replay != null ? progress.Frames : string.IsNullOrWhiteSpace(best) ? $"—/{serverRecordData.TotalPlayers}" : rank ?? "—",
                     formattedPlayerVel, formattedPlayerPre, FormattableString.Invariant($"{playerTimer.Sync:F1}%"),
-                    running ? time : "", _watchers.GetValueOrDefault(player.Slot, ""),
-                    ReadHudKeys(playerButtons, jumpPressed), bestTicks, serverRecordData.Ticks, progress.Percent);
+                    running ? time : "", watchers, ReadHudKeys(playerButtons, jumpPressed),
+                    bestTicks, serverRecordData.Ticks, progress.Percent, HideBoard: !showBoard);
                 if (SendPanorama(viewer, frame)) return;
             }
 
@@ -407,21 +417,25 @@ namespace SharpTimer
                 ? $"{serverRecordData.Holder} | {serverRecordData.Time}"
                 : "";
             string serverRecordTime = serverRecordData.Time;
-            string info = playerTimer.IsReplaying
-                ? playerTimer.ReplayHUDString ?? ""
-                : serverRecordBonus != 0
-                    ? playerTimer.CachedBonusInfo.TryGetValue(serverRecordBonus, out var bonusInfo)
-                        ? Utils.FormatTime(bonusInfo.PbTicks)
-                        : $"[{appearance.NoRecord(serverRecordData.TotalPlayers)}]"
-                    : playerTimer.CachedPB ?? "";
+            string info = "";
+            if (showBoard)
+            {
+                info = playerTimer.IsReplaying
+                    ? playerTimer.ReplayHUDString ?? ""
+                    : serverRecordBonus != 0
+                        ? playerTimer.CachedBonusInfo.TryGetValue(serverRecordBonus, out var bonusInfo)
+                            ? Utils.FormatTime(bonusInfo.PbTicks)
+                            : $"[{appearance.NoRecord(serverRecordData.TotalPlayers)}]"
+                        : playerTimer.CachedPB ?? "";
+            }
             bool hasPersonalBest = !playerTimer.IsReplaying && (serverRecordBonus != 0
                     ? playerTimer.CachedBonusInfo.TryGetValue(serverRecordBonus, out var currentBonusPb) && currentBonusPb.PbTicks > 0
                     : !string.IsNullOrWhiteSpace(playerTimer.CachedPB));
-            string mode = playerTimer.IsReplaying ? "" : playerTimer.Mode;
-            string currentStyle = playerTimer.IsReplaying || !enableStyles || playerTimer.currentStyle == 0
-                ? ""
-                : GetNamedStyle(playerTimer.currentStyle);
-            string recordPlacement = playerTimer.IsReplaying ? "" : playerTimer.CachedMapPlacement?.ToString() ?? "";
+            string mode = showBoard && !playerTimer.IsReplaying ? playerTimer.Mode : "";
+            string currentStyle = showBoard && !playerTimer.IsReplaying && enableStyles && playerTimer.currentStyle != 0
+                ? GetNamedStyle(playerTimer.currentStyle)
+                : "";
+            string recordPlacement = showBoard && !playerTimer.IsReplaying ? playerTimer.CachedMapPlacement ?? "" : "";
             if (string.Equals(recordPlacement, UnrankedTitle, StringComparison.OrdinalIgnoreCase) ||
                 recordPlacement.Contains("Unranked", StringComparison.OrdinalIgnoreCase))
                 recordPlacement = appearance.NoRecord(serverRecordData.TotalPlayers);
@@ -431,7 +445,7 @@ namespace SharpTimer
             string stage = playerTimer.CurrentMapStage != 0 && useStageTriggers
                 ? $"{playerTimer.CurrentMapStage}/{stageTriggerCount}"
                 : "";
-            string placement = playerTimer.IsTimerRunning ? GetPlayerPlacement(player) : "";
+            string placement = showBoard && playerTimer.IsTimerRunning ? GetPlayerPlacement(player) : "";
             var values = new Dictionary<string, string>
             {
                 ["time"] = time,
@@ -448,7 +462,7 @@ namespace SharpTimer
                 ["bonus"] = bonus,
                 ["serverRecord"] = serverRecord,
                 ["serverRecordTime"] = serverRecordTime,
-                ["progress"] = replay != null ? $"{progress.Percent} {progress.Frames}" : "",
+                ["progress"] = showBoard && replay != null ? $"{progress.Percent} {progress.Frames}" : "",
                 ["left"] = (playerButtons & PlayerButtons.Moveleft) != 0 ? appearance.Texts.Left : appearance.Texts.EmptyKey,
                 ["forward"] = (playerButtons & PlayerButtons.Forward) != 0 ? appearance.Texts.Forward : appearance.Texts.EmptyKey,
                 ["right"] = (playerButtons & PlayerButtons.Moveright) != 0 ? appearance.Texts.Right : appearance.Texts.EmptyKey,
@@ -500,7 +514,7 @@ namespace SharpTimer
                 ["style"] = hudEnabled && currentStyle.Length > 0
                     ? appearance.StyledText("style", appearance.Text("style", values), "style", "style", appearance.FontClasses.Info)
                     : "",
-                ["bonus"] = hudEnabled && bonus.Length > 0
+                ["bonus"] = hudEnabled && showBoard && bonus.Length > 0
                     ? appearance.StyledText("bonus", appearance.Text("bonus", values), "bonus", "bonus", appearance.FontClasses.Info)
                     : "",
                 ["serverRecord"] = hudEnabled && serverRecord.Length > 0
@@ -512,14 +526,19 @@ namespace SharpTimer
                 ["keys"] = keyEnabled
                     ? appearance.StyledText("keys", appearance.Text("keys", values), "keys", "Keys", appearance.FontClasses.Keys)
                     : "",
-                ["progress"] = hudEnabled && replay != null
+                ["progress"] = hudEnabled && showBoard && replay != null
                     ? appearance.StyledText("progress", appearance.Text("progress", values).Replace(
                         progress.Percent, $"<font color='#99ebb0'>{progress.Percent}</font>", StringComparison.Ordinal),
                         "progress", "progress", appearance.FontClasses.Info)
+                    : "",
+                ["viewers"] = hudEnabled && watchers.Length > 0
+                    ? appearance.StyledText("viewers", HudAppearance.FormatWatchers(watchers,
+                        viewer.GetLanguage().TwoLetterISOLanguageName == "zh" ? "观战列表" : "Spectators"),
+                        "info", "Info", appearance.FontClasses.Info)
                     : ""
             };
 
-            string content = appearance.Render(elements);
+            string content = appearance.Render(elements, includeMovementReadouts: !showBoard);
             viewer.PrintToCenterHtml(string.IsNullOrEmpty(content) ? " " : content);
         }
 
@@ -541,15 +560,17 @@ namespace SharpTimer
 
         public void SpectatorOnTick(CCSPlayerController player)
         {
+            if (hudMode == 0) return;
             try
             {
                 var index = player.Pawn?.Value?.ObserverServices?.ObserverTarget.Index;
-                if (!IsEnabled || index == null || !playerTimers.ContainsKey(player.Slot) ||
+                if (index == null || !playerTimers.ContainsKey(player.Slot) ||
                     !specTargets.TryGetValue(index.Value, out var target) || !target.IsValid ||
                     !playerTimers.TryGetValue(target.Slot, out var playerTimer) ||
-                    !IsAllowedPlayer(target) || target.PlayerPawn?.Value is not { IsValid: true })
+                    !target.PawnIsAlive || (IsEnabled && !IsAllowedPlayer(target)) ||
+                    target.PlayerPawn?.Value is not { IsValid: true })
                 {
-                    HidePanorama(player);
+                    HideHud(player);
                     return;
                 }
                 RenderHud(playerTimer, target, player);

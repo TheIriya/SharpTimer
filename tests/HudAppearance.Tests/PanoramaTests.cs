@@ -80,9 +80,48 @@ internal static class PanoramaTests
         check(speedOff.Classes.Count == 2 && !speedOff.Classes[("STSpeed", "STOn")] &&
             !speedOff.Classes[("STPre", "STOn")], "The speed switch controls speed and takeoff speed together");
 
+        var noBoard = frame with { HideBoard = true };
+        var noBoardFirst = Send(noBoard);
+        var readoutPanels = new HashSet<string> { "STSpeed", "STPre", "STSync", "STClock", "STViewers" };
+        check(noBoardFirst.Texts.Count == readoutPanels.Count &&
+            noBoardFirst.Texts.All(entry => readoutPanels.Contains(entry.Key.Panel) && entry.Value == first.Texts[entry.Key]) &&
+            noBoardFirst.Classes.Count == first.Classes.Count - 1 &&
+            first.Classes.Where(entry => entry.Key.Name != "STReplay").All(entry =>
+                noBoardFirst.Classes[entry.Key] == (entry.Key.Panel is "STBoard" or "STBestGap" ? false : entry.Value)),
+            "HUD mode 2 collapses the record board and retains the clock, movement metrics, keys and viewers");
+        var hideBoard = Send(noBoard, frame);
+        check(hideBoard.Classes.Count == 2 && hideBoard.Texts.Count == 0 &&
+            !hideBoard.Classes[("STBoard", "STOn")] && !hideBoard.Classes[("STBestGap", "STOn")],
+            "Switching to HUD mode 2 collapses the board and its PB gap");
+        var newBoard = noBoard with { Mode = "Practice", ServerRecord = "2:03.000", Best = "2:31.000", Rank = "1/728",
+            BestTicks = 151 * 64, RecordTicks = 123 * 64 };
+        var quietBoard = Send(newBoard, noBoard);
+        check(quietBoard.Texts.Count == 0 && quietBoard.Classes.Count == 0, "Hidden board values do not generate updates");
+        var restoredBoard = Send(newBoard with { HideBoard = false }, newBoard);
+        check(restoredBoard.Classes[("STBoard", "STOn")] && !restoredBoard.Classes[("STBoard", "STReplay")] &&
+            restoredBoard.Classes[("STBestGap", "STOn")] && restoredBoard.Texts.Count == first.Texts.Count - readoutPanels.Count &&
+            restoredBoard.Texts[("STMode", "mode")] == newBoard.Mode &&
+            restoredBoard.Texts[("STRecord", "sr")] == newBoard.ServerRecord &&
+            restoredBoard.Texts[("STBest", "pb")] == newBoard.Best &&
+            restoredBoard.Texts[("STBestGap", "pbgap")] == "[+0:28.000]" &&
+            restoredBoard.Texts[("STRank", "rank")] == newBoard.Rank,
+            "Returning to normal mode redraws the current record board");
+
         var progress = HudAppearance.FormatReplayProgress(50, 100);
         var replay = frame with { IsReplay = true, Best = "Alex", Rank = progress.Frames, ReplayPercent = progress.Percent };
         var enter = Send(replay, frame);
+        var hiddenReplay = replay with { HideBoard = true, Time = "0:12.000", Viewers = "Sam" };
+        var enterHiddenReplay = Send(hiddenReplay, noBoard);
+        check(enterHiddenReplay.Texts.Count == 2 && enterHiddenReplay.Texts[("STClock", "time")] == hiddenReplay.Time &&
+            enterHiddenReplay.Texts[("STViewers", "viewers")] == hiddenReplay.Viewers &&
+            enterHiddenReplay.Classes.Count == 1 && !enterHiddenReplay.Classes[("STSync", "STOn")],
+            "Entering replay in HUD mode 2 updates the clock and viewers while the board stays collapsed");
+        var restoredReplay = Send(hiddenReplay with { HideBoard = false }, hiddenReplay);
+        check(restoredReplay.Classes[("STBoard", "STOn")] && restoredReplay.Classes[("STBoard", "STReplay")] &&
+            restoredReplay.Texts[("STRankLabel", "ranklabel")] == "进度" &&
+            restoredReplay.Texts[("STRank", "rank")] == progress.Frames &&
+            restoredReplay.Texts[("STPercent", "percent")] == progress.Percent,
+            "Showing the board during playback restores the current replay progress");
         check(enter.Texts[("STBestLabel", "bestlabel")] == "回放" && enter.Texts[("STRankLabel", "ranklabel")] == "进度" &&
             enter.Texts[("STBest", "pb")] == replay.Best && enter.Classes[("STBoard", "STReplay")] &&
             enter.Texts[("STPercent", "percent")] == "50.0%" && enter.Texts[("STRank", "rank")] == "[50/100]" &&

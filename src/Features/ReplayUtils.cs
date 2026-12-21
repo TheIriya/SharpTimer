@@ -374,7 +374,7 @@ namespace SharpTimer
         }
 
         private async Task ReadReplayFromJson(CCSPlayerController player, string steamId, int slot, int bonusX = 0,
-            int style = 0, string mode = "")
+            int style = 0, string mode = "", int? replayBotGeneration = null)
         {
             string fileName = $"{steamId}_replay.json";
             string playerReplaysPath;
@@ -385,6 +385,7 @@ namespace SharpTimer
                 if (File.Exists(playerReplaysPath))
                 {
                     var jsonString = await AwaitEnabled(File.ReadAllTextAsync(playerReplaysPath));
+                    if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
                     if (!jsonString.Contains("PositionString"))
                     {
                         var indexedReplayFrames = JsonSerializer.Deserialize<List<IndexedReplayFrames>>(jsonString);
@@ -407,13 +408,21 @@ namespace SharpTimer
                     }
                     else
                     {
-                        NextFrameEnabled(() => { Utils.PrintToChat(player, $"Unsupported replay format"); });
+                        NextFrameEnabled(() =>
+                        {
+                            if (IsReplayTargetCurrent(player, slot, replayBotGeneration))
+                                Utils.PrintToChat(player, "Unsupported replay format");
+                        });
                     }
                 }
                 else
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist")));
+                    NextFrameEnabled(() =>
+                    {
+                        if (IsReplayTargetCurrent(player, slot, replayBotGeneration))
+                            Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist"));
+                    });
                 }
             }
             catch (Exception ex)
@@ -423,7 +432,7 @@ namespace SharpTimer
         }
 
         private async Task ReadReplayFromBinary(CCSPlayerController player, string steamId, int playerSlot,
-            int bonusX = 0, int style = 0, string mode = "")
+            int bonusX = 0, int style = 0, string mode = "", int? replayBotGeneration = null)
         {
             string fileName = $"{steamId}_replay.dat";
             string playerReplaysPath;
@@ -435,7 +444,11 @@ namespace SharpTimer
                 if (!File.Exists(playerReplaysPath))
                 {
                     Utils.LogError($"File does not exist: {playerReplaysPath}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist")));
+                    NextFrameEnabled(() =>
+                    {
+                        if (IsReplayTargetCurrent(player, playerSlot, replayBotGeneration))
+                            Utils.PrintToChat(player, Localizer.ForPlayer(player!, "replay_dont_exist"));
+                    });
                     return;
                 }
 
@@ -446,13 +459,18 @@ namespace SharpTimer
                 if (version != REPLAY_VERSION)
                 {
                     Utils.LogError($"Unsupported replay version: {version}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, $"Unsupported replay version: {version}"));
+                    NextFrameEnabled(() =>
+                    {
+                        if (IsReplayTargetCurrent(player, playerSlot, replayBotGeneration))
+                            Utils.PrintToChat(player, $"Unsupported replay version: {version}");
+                    });
                     return;
                 }
 
                 var replayFrames = new List<PlayerReplays.ReplayFrames>();
                 await AwaitEnabled(NextFrameEnabledAsync(() =>
                 {
+                    if (!IsReplayTargetCurrent(player, playerSlot, replayBotGeneration)) return;
                     while (reader.BaseStream.Position != reader.BaseStream.Length)
                     {
                         var position = new Vector(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
@@ -473,6 +491,7 @@ namespace SharpTimer
                         });
                     }
                 }));
+                if (!IsReplayTargetCurrent(player, playerSlot, replayBotGeneration)) return;
 
                 if (!playerReplays.TryGetValue(playerSlot, out PlayerReplays? value))
                 {
@@ -488,7 +507,8 @@ namespace SharpTimer
             }
         }
 
-        private async Task ReadReplayFromGlobal(CCSPlayerController player, int recordId, string mode, int bonusX = 0)
+        private async Task ReadReplayFromGlobal(CCSPlayerController player, int recordId, string mode, int bonusX = 0,
+            int? replayBotGeneration = null)
         {
             var payload = new
             {
@@ -501,6 +521,7 @@ namespace SharpTimer
             try
             {
                 byte[] replayData = Convert.FromBase64String(await AwaitEnabled(GetReplayFromGlobal(payload)));
+                if (!IsReplayTargetCurrent(player, player.Slot, replayBotGeneration)) return;
                 using Stream stream = new MemoryStream(replayData);
                 using BinaryReader reader = new BinaryReader(stream);
 
@@ -508,13 +529,18 @@ namespace SharpTimer
                 if (version != REPLAY_VERSION)
                 {
                     Utils.LogError($"Unsupported replay version: {version}");
-                    NextFrameEnabled(() => Utils.PrintToChat(player, $"Unsupported replay version: {version}"));
+                    NextFrameEnabled(() =>
+                    {
+                        if (IsReplayTargetCurrent(player, player.Slot, replayBotGeneration))
+                            Utils.PrintToChat(player, $"Unsupported replay version: {version}");
+                    });
                     return;
                 }
 
                 var replayFrames = new List<PlayerReplays.ReplayFrames>();
                 await AwaitEnabled(NextFrameEnabledAsync(() =>
                 {
+                    if (!IsReplayTargetCurrent(player, player.Slot, replayBotGeneration)) return;
                     while (reader.BaseStream.Position != reader.BaseStream.Length)
                     {
                         var position = new Vector(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
@@ -535,6 +561,7 @@ namespace SharpTimer
                         });
                     }
                 }));
+                if (!IsReplayTargetCurrent(player, player.Slot, replayBotGeneration)) return;
 
                 if (!playerReplays.TryGetValue(player.Slot, out PlayerReplays? value))
                 {
@@ -552,6 +579,7 @@ namespace SharpTimer
 
         private readonly ReplayBotStartup _replayBotStartup = new();
         private int _replayBotAutoRetryCount;
+        private int _replayBotGeneration;
         private readonly HashSet<int> _replayBotPendingUserIds = [];
         private bool _replayBotAddPending;
         private nint _replayBotPawnHandle;
@@ -576,11 +604,81 @@ namespace SharpTimer
             replayBotUserId = bot.UserId ?? -1;
         }
 
-        private CCSPlayerController? FindReplayBot()
+        private int AdvanceReplayBotGeneration() => Interlocked.Increment(ref _replayBotGeneration);
+
+        private bool IsReplayBotGenerationActive(int generation) =>
+            IsEnabled && _mapRuntimeStarted && enableReplays && enableSRreplayBot &&
+            Volatile.Read(ref _replayBotGeneration) == generation;
+
+        private bool IsReplayTargetCurrent(CCSPlayerController player, int slot, int? replayBotGeneration)
         {
-            var trackedBot = Utilities.GetPlayers().FirstOrDefault(player =>
+            if (!player.IsValid || player.Slot != slot ||
+                !connectedPlayers.TryGetValue(slot, out var connectedPlayer) || !connectedPlayer.IsValid ||
+                connectedPlayer.UserId != player.UserId)
+                return false;
+
+            return replayBotGeneration == null || IsReplayBotGenerationActive(replayBotGeneration.Value);
+        }
+
+        private CCSPlayerController? FindTrackedReplayBot()
+        {
+            if (replayBotSlot < 0) return null;
+
+            return Utilities.GetPlayers().FirstOrDefault(player =>
                 player.IsValid && player.IsBot && !player.IsHLTV && player.Slot == replayBotSlot &&
                 (replayBotUserId < 0 || player.UserId == replayBotUserId));
+        }
+
+        private CCSPlayerController? FindPendingReplayBot()
+        {
+            if (!_replayBotAddPending) return null;
+
+            return Utilities.GetPlayers().FirstOrDefault(player =>
+                player.IsValid && player.IsBot && !player.IsHLTV &&
+                !_replayBotPendingUserIds.Contains(player.UserId ?? -1));
+        }
+
+        private void KickReplayBot(CCSPlayerController bot)
+        {
+            if (!bot.IsValid || !bot.IsBot || bot.IsHLTV) return;
+
+            int slot = bot.Slot;
+            if (playerTimers.TryGetValue(slot, out var timer))
+            {
+                timer.IsReplaying = false;
+                timer.IsRecordingReplay = false;
+                timer.IsTimerRunning = false;
+                timer.IsBonusTimerRunning = false;
+                timer.IsTimerBlocked = false;
+                timer.ReplayHUDString = null;
+            }
+            playerReplays.Remove(slot);
+
+            if (bot.UserId is int userId)
+                Server.ExecuteCommand($"kickid {userId}");
+        }
+
+        private void DisableReplayBotAndKick()
+        {
+            var bot = FindTrackedReplayBot() ?? FindPendingReplayBot() ?? FindReplayBot();
+            if (bot != null)
+            {
+                TrackReplayBot(bot);
+                _replayBotAddPending = false;
+                _replayBotPendingUserIds.Clear();
+                KickReplayBot(bot);
+                return;
+            }
+
+            // Keep an outstanding bot_add request identifiable so a bot that joins late
+            // can be removed by EventPlayerConnectFull after the setting is turned off.
+            if (!_replayBotAddPending)
+                _replayBotPendingUserIds.Clear();
+        }
+
+        private CCSPlayerController? FindReplayBot()
+        {
+            var trackedBot = FindTrackedReplayBot();
             if (trackedBot != null) return trackedBot;
 
             string botName = GetReplayBotDisplayName();
@@ -626,6 +724,7 @@ namespace SharpTimer
 
         private async Task SpawnReplayBot(bool retryPendingAdd = false)
         {
+            int generation = Volatile.Read(ref _replayBotGeneration);
             CCSPlayerController? replayBot = null;
             HashSet<int> existingBotUserIds = [];
             bool botRequested = false;
@@ -669,11 +768,13 @@ namespace SharpTimer
             {
                 bool started = await _replayBotStartup.Run(async () =>
                 {
-                    if (!enableReplays || !enableSRreplayBot) return false;
+                    if (!IsReplayBotGenerationActive(generation)) return false;
                     await AwaitEnabled(NextFrameEnabledAsync(() => botMode = GetModeName(defaultMode)));
+                    if (!IsReplayBotGenerationActive(generation)) return false;
 
                     await AwaitEnabled(NextFrameEnabledAsync(() =>
                     {
+                        if (!IsReplayBotGenerationActive(generation)) return;
                         replayBot = FindReplayBot();
                         if (replayBot == null && _replayBotAddPending)
                         {
@@ -718,6 +819,7 @@ namespace SharpTimer
                         ExecuteEnabledCommand("bot_add_ct");
                         botRequested = true;
                     }));
+                    if (!IsReplayBotGenerationActive(generation)) return false;
                     return true;
                 }, async () =>
                 {
@@ -727,8 +829,8 @@ namespace SharpTimer
                     readinessAttempts++;
                     await AwaitEnabled(NextFrameEnabledAsync(() =>
                     {
-                        if (!enableReplays || !enableSRreplayBot)
-                            throw new InvalidOperationException("Replay bot was disabled during startup.");
+                        if (!IsReplayBotGenerationActive(generation))
+                            throw new OperationCanceledException("Replay bot startup was superseded.");
 
                         if (replayBot == null || !replayBot.IsValid || !replayBot.IsBot)
                             replayBot = FindReplayBot();
@@ -772,10 +874,14 @@ namespace SharpTimer
                         botReady = true;
                         RestoreBotJoinAfterPlayer();
                     }));
+                    if (!IsReplayBotGenerationActive(generation))
+                        throw new OperationCanceledException("Replay bot startup was superseded.");
                     if (!ready) return false;
 
                     string replayFailure = "";
                     bool hasReplay = await AwaitEnabled(CheckSRReplay("x", 0, 0, botMode, reason => replayFailure = reason));
+                    if (!IsReplayBotGenerationActive(generation))
+                        throw new OperationCanceledException("Replay bot startup was superseded.");
                     if (!hasReplay)
                     {
                         if (replayFailure.StartsWith("No first-place record", StringComparison.Ordinal))
@@ -798,9 +904,14 @@ namespace SharpTimer
 
                     }
 
-                    await AwaitEnabled(ReplayHandler(replayBot!, botSlot, "1", "69", "unknown", 0, 0, false, botMode));
+                    await AwaitEnabled(ReplayHandler(replayBot!, botSlot, "1", "69", "unknown", 0, 0, false,
+                        botMode, generation));
+                    if (!IsReplayBotGenerationActive(generation))
+                        throw new OperationCanceledException("Replay bot startup was superseded.");
                     await AwaitEnabled(NextFrameEnabledAsync(() =>
                     {
+                        if (!IsReplayBotGenerationActive(generation))
+                            throw new OperationCanceledException("Replay bot startup was superseded.");
                         if (!replayBot!.IsValid || !playerTimers.TryGetValue(botSlot, out var timer) ||
                             !ReferenceEquals(timer, botTimer) || !timer.IsReplaying ||
                             !playerReplays.TryGetValue(botSlot, out var replay) || replay.replayFrames.Count == 0)
@@ -808,20 +919,20 @@ namespace SharpTimer
                         Utils.LogDebug($"Replay bot started: {replayBot.PlayerName}, {replay.replayFrames.Count} frames, Normal/{botMode}.");
                     }));
                     return true;
-                }, () => AwaitEnabled(Task.Delay(100, RuntimeToken)), RuntimeToken);
+                }, () => AwaitEnabled(Task.Delay(100, RuntimeToken)), RuntimeToken, waitIfBusy: true);
 
-                if (!started && !botReady)
+                if (!started && !botReady && IsReplayBotGenerationActive(generation))
                 {
                     Utils.LogError("Replay bot: timed out after 12 seconds waiting for its controller or pawn. The bot was left in place.");
-                    ScheduleReplayBotAutoRetry();
+                    ScheduleReplayBotAutoRetry(generation);
                 }
             }
-            catch (OperationCanceledException) when (!IsEnabled) { }
+            catch (OperationCanceledException) when (!IsReplayBotGenerationActive(generation)) { }
             catch (Exception ex)
             {
                 Utils.LogError($"Replay bot startup failed: {ex.Message}");
-                if (!botReady)
-                    ScheduleReplayBotAutoRetry();
+                if (!botReady && IsReplayBotGenerationActive(generation))
+                    ScheduleReplayBotAutoRetry(generation);
             }
             finally
             {
@@ -840,9 +951,10 @@ namespace SharpTimer
             }
         }
 
-        private void ScheduleReplayBotAutoRetry()
+        private void ScheduleReplayBotAutoRetry(int? expectedGeneration = null)
         {
-            if (!enableReplays || !enableSRreplayBot) return;
+            int generation = expectedGeneration ?? Volatile.Read(ref _replayBotGeneration);
+            if (!IsReplayBotGenerationActive(generation)) return;
 
             LogReplayBotServerState("retry scheduled");
             int retryNumber = ++_replayBotAutoRetryCount;
@@ -850,7 +962,7 @@ namespace SharpTimer
             Utils.LogDebug($"Replay bot: scheduling automatic retry {retryNumber} in {retryDelay:0} seconds.");
             AddEnabledTimer(retryDelay, () =>
             {
-                if (enableReplays && enableSRreplayBot)
+                if (IsReplayBotGenerationActive(generation))
                     _ = RunEnabled(() => SpawnReplayBot(retryPendingAdd: true));
             }, TimerFlags.STOP_ON_MAPCHANGE);
         }

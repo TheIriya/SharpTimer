@@ -16,7 +16,8 @@ internal sealed class HudAppearance
     }
 
     private static readonly string[] LayoutTokens =
-    ["replay", "timer", "speed", "preSpeed", "sync", "placement", "recordPlacement", "stage", "info", "mapInfo", "mode", "style", "bonus", "serverRecord", "serverRecordTime", "keys", "progress"];
+    ["replay", "timer", "speed", "preSpeed", "sync", "placement", "recordPlacement", "stage", "info", "mapInfo", "mode", "style", "bonus", "serverRecord", "serverRecordTime", "keys", "progress", "viewers"];
+    private static readonly string[] MovementTokens = ["speed", "preSpeed", "sync", "keys"];
     private static readonly Regex TokenPattern = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
 
     public HudColors Colors { get; set; } = new();
@@ -52,9 +53,15 @@ internal sealed class HudAppearance
         return config;
     }
 
-    public string Render(IReadOnlyDictionary<string, string> elements)
+    public string Render(IReadOnlyDictionary<string, string> elements, bool includeMovementReadouts = false)
     {
-        string[] rows = Layout.Select(row => TokenPattern.Replace(row,
+        IEnumerable<string> layout = Layout;
+        if (includeMovementReadouts)
+            layout = layout.Concat(MovementTokens.Where(token => !HasLayoutToken(token)).Select(token => $"{{{token}}}"));
+        if (!string.IsNullOrEmpty(elements.GetValueOrDefault("viewers")) && !HasLayoutToken("viewers"))
+            layout = layout.Append("{viewers}");
+
+        string[] rows = layout.Select(row => TokenPattern.Replace(row,
                 match => elements.GetValueOrDefault(match.Groups[1].Value, "")))
             .Where(row => !string.IsNullOrWhiteSpace(row))
             .ToArray();
@@ -64,6 +71,9 @@ internal sealed class HudAppearance
         content = Wrap(content, Position.Container, SectionStyles.Container);
         return content + "<br><font style='font-size:0px;line-height:0px'>&#8203;</font>";
     }
+
+    public static string FormatWatchers(string names, string label) =>
+        WebUtility.HtmlEncode($"{label}: {names.Replace("\n", ", ", StringComparison.Ordinal)}");
 
     public string Element(string key, string value)
     {

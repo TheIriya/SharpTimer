@@ -17,6 +17,7 @@ public partial class SharpTimer
         string map = currentMapName ?? "";
         string key = $"{map}|{bonus}|{style}|{mode}";
         if (_hudServerRecordCache.TryGetValue(key, out var cached)) return cached;
+        if (!IsEnabled) return ("", "", 0, 0);
         if (!_hudServerRecordPending.Add(key)) return ("", "", 0, 0);
         int generation = _hudServerRecordGenerations.GetValueOrDefault(key);
 

@@ -287,8 +287,10 @@ namespace SharpTimer
             _ = RunEnabled(async () => await AwaitEnabled(ReplayHandler(player, slot, "self", steamID, playerName, bonusX, playerTimers[slot].currentStyle, false, playerTimers[slot].Mode)));
         }
 
-        public async Task ReplayHandler(CCSPlayerController player, int slot, string arg = "1", string pbSteamID = "69", string playerName = "unknown", int bonusX = 0, int style = 0, bool wr = false, string mode = "")
+        public async Task ReplayHandler(CCSPlayerController player, int slot, string arg = "1", string pbSteamID = "69", string playerName = "unknown", int bonusX = 0, int style = 0, bool wr = false, string mode = "", int? replayBotGeneration = null)
         {
+            if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
+
             bool self = false;
 
             int top10 = 1;
@@ -312,10 +314,12 @@ namespace SharpTimer
                     (srSteamID, srPlayerName, srTime) = await AwaitEnabled(GetMapRecordSteamIDFromDatabase(bonusX, top10, style, mode));
                 else
                     (srSteamID, srPlayerName, srTime) = await AwaitEnabled(GetMapRecordSteamID(bonusX, top10));
+                if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
 
                 if (wr)
                 {
                     var sortedRecords = await AwaitEnabled(GetSortedRecordsFromGlobal(GetNamedStyle(style), mode, bonusX, 10));
+                    if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
                     wrID = sortedRecords[top10-1].record_id;
                     wrPlayerName = sortedRecords[top10-1].player_name;
                     wrTime = Utils.FormatDecimalTime(sortedRecords[top10-1].time);
@@ -325,6 +329,7 @@ namespace SharpTimer
             if ((srSteamID == "null" || srPlayerName == "null" || srTime == 0) && !self)
             {
                 NextFrameEnabled(() => {
+                    if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
                     Utils.PrintToChat(player, Localizer.ForPlayer(player!, "no_sr_replay"));
                     RespawnPlayer(player);
                 });
@@ -332,49 +337,55 @@ namespace SharpTimer
             }
 
             if (wr)
-                await AwaitEnabled(ReadReplayFromGlobal(player, wrID, mode, bonusX));
+                await AwaitEnabled(ReadReplayFromGlobal(player, wrID, mode, bonusX, replayBotGeneration));
             else
             {
                 if (useBinaryReplays)
-                    await AwaitEnabled(ReadReplayFromBinary(player, !self ? srSteamID : pbSteamID, slot, bonusX, style, mode));
+                    await AwaitEnabled(ReadReplayFromBinary(player, !self ? srSteamID : pbSteamID, slot,
+                        bonusX, style, mode, replayBotGeneration));
                 else
-                    await AwaitEnabled(ReadReplayFromJson(player, !self ? srSteamID : pbSteamID, slot, bonusX, style, mode));
+                    await AwaitEnabled(ReadReplayFromJson(player, !self ? srSteamID : pbSteamID, slot,
+                        bonusX, style, mode, replayBotGeneration));
             }
-            
-            if (playerReplays[slot].replayFrames.Count == 0) return;
 
-            playerReplays[slot].BonusX = bonusX;
-            playerReplays[slot].Style = style;
+            if (!IsReplayTargetCurrent(player, slot, replayBotGeneration)) return;
+            if (!playerReplays.TryGetValue(slot, out var loadedReplay) ||
+                !playerTimers.TryGetValue(slot, out var playerTimer)) return;
+            
+            if (loadedReplay.replayFrames.Count == 0) return;
+
+            loadedReplay.BonusX = bonusX;
+            loadedReplay.Style = style;
 
             //if (!wr) await GetReplayVIPGif(!self ? srSteamID : pbSteamID, slot);
 
-            playerTimers[slot].IsReplaying = true;
+            playerTimer.IsReplaying = true;
 
             if (wr)
-                playerTimers[slot].ReplayHUDString = $"{wrPlayerName} | {wrTime}";
+                playerTimer.ReplayHUDString = $"{wrPlayerName} | {wrTime}";
             else if (!self)
-                playerTimers[slot].ReplayHUDString = $"{srPlayerName} | {Utils.FormatTime(srTime)}";
+                playerTimer.ReplayHUDString = $"{srPlayerName} | {Utils.FormatTime(srTime)}";
             else
             {
-                var timer = playerTimers[slot];
+                var timer = playerTimer;
                 string? best = bonusX == 0 ? timer.CachedPB?.Trim()
                     : timer.CachedBonusInfo.TryGetValue(bonusX, out var bonus) && bonus.PbTicks > 0
                         ? Utils.FormatTime(bonus.PbTicks) : null;
                 timer.ReplayHUDString = $"{playerName} | {(string.IsNullOrEmpty(best) ? "—" : best)}";
             }
 
-            playerTimers[slot].IsTimerRunning = false;
-            playerTimers[slot].TimerTicks = 0;
-            playerTimers[slot].IsBonusTimerRunning = false;
-            playerTimers[slot].BonusTimerTicks = 0;
-            playerReplays[slot].CurrentPlaybackFrame = 0;
+            playerTimer.IsTimerRunning = false;
+            playerTimer.TimerTicks = 0;
+            playerTimer.IsBonusTimerRunning = false;
+            playerTimer.BonusTimerTicks = 0;
+            loadedReplay.CurrentPlaybackFrame = 0;
 
-            if (stageTriggers.Count != 0) playerTimers[slot].StageTimes!.Clear(); //remove previous stage times if the map has stages
-            if (stageTriggers.Count != 0) playerTimers[slot].StageVelos!.Clear(); //remove previous stage velo if the map has stages
+            if (stageTriggers.Count != 0) playerTimer.StageTimes!.Clear(); //remove previous stage times if the map has stages
+            if (stageTriggers.Count != 0) playerTimer.StageVelos!.Clear(); //remove previous stage velo if the map has stages
 
             NextFrameEnabled(() =>
             {
-                if (!IsAllowedPlayer(player))
+                if (!IsReplayTargetCurrent(player, slot, replayBotGeneration) || !IsAllowedPlayer(player))
                 {
                     Utils.LogError($"Error in ReplayHandler: player not allowed or not on server anymore");
                     return;
@@ -506,9 +517,9 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void HUDSwitchCommand(CCSPlayerController? player, CommandInfo command)
         {
-            if (!IsEnabled) return;
-            if (!IsPlayerOrSpectator(player))
-                return;
+            if (hudMode == 0 || player == null || !player.IsValid || player.IsBot || player.IsHLTV) return;
+            if (!IsEnabled) InitializeHudOnlyPlayer(player);
+            else if (!IsPlayerOrSpectator(player)) return;
 
             var slot = player!.Slot;
             var playerName = player.PlayerName;
@@ -521,14 +532,11 @@ namespace SharpTimer
 
             playerTimers[slot].HideTimerHud = !playerTimers[slot].HideTimerHud;
 
-            if (playerTimers[slot].HideTimerHud)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player!, "hud_hidden"));
-            else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player!, "hud_shown"));
+            player.PrintToChat(Localizer.ForPlayer(player!, playerTimers[slot].HideTimerHud ? "hud_hidden" : "hud_shown"));
 
             Utils.LogDebug($"Hide Timer HUD set to: {playerTimers[slot].HideTimerHud} for {playerName}");
 
-            if (enableDb)
+            if (IsEnabled && enableDb)
             {
                 bool playerValid = IsAllowedPlayer(player);
                 _ = RunEnabled(async () => await AwaitEnabled(SetPlayerStats(player, steamID, playerName, slot, playerValid)));
@@ -539,9 +547,9 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void KeysSwitchCommand(CCSPlayerController? player, CommandInfo command)
         {
-            if (!IsEnabled) return;
-            if (!IsPlayerOrSpectator(player))
-                return;
+            if (hudMode == 0 || player == null || !player.IsValid || player.IsBot || player.IsHLTV) return;
+            if (!IsEnabled) InitializeHudOnlyPlayer(player);
+            else if (!IsPlayerOrSpectator(player)) return;
 
             var slot = player!.Slot;
             var playerName = player.PlayerName;
@@ -554,14 +562,11 @@ namespace SharpTimer
 
             playerTimers[slot].HideKeys = playerTimers[slot].HideKeys ? false : true;
 
-            if (playerTimers[slot].HideKeys)
-                Utils.PrintToChat(player, Localizer.ForPlayer(player!, "keys_hidden"));
-            else
-                Utils.PrintToChat(player, Localizer.ForPlayer(player!, "keys_shown"));
+            player.PrintToChat(Localizer.ForPlayer(player!, playerTimers[slot].HideKeys ? "keys_hidden" : "keys_shown"));
 
             Utils.LogDebug($"Hide Timer HUD set to: {playerTimers[slot].HideKeys} for {playerName}");
 
-            if (enableDb)
+            if (IsEnabled && enableDb)
             {
                 bool playerValid = IsAllowedPlayer(player);
                 _ = RunEnabled(async () => await AwaitEnabled(SetPlayerStats(player, steamID, playerName, slot, playerValid)));
